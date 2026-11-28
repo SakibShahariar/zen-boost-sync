@@ -28,6 +28,10 @@ Zen Browser "Boosts" are per-site visual overrides (colors, CSS, sliders, etc.).
 
 Only active Boosts are touched. A file with no matching site is kept and retried periodically, so you can edit a Boost file before applying a Boost to that site. The old behavior of applying a file to whatever tab was focused (even when names differed) was removed — it could silently put the wrong Boost on the wrong site.
 
+### On launch
+
+Once Zen has finished loading its Boosts, the mod reads every watched file and applies matching Boosts immediately. Edits you made while Zen was closed are therefore picked up at launch, and a toast reports how many files were synced. If no Boosts are registered yet, the sync is retried on the next check.
+
 ---
 
 ## Installation

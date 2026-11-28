@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.2 — startup sync
+
+- Watched files are now applied once when Zen finishes loading its Boosts (`zen-boosts-update`), so edits made while Zen was closed are picked up at launch.
+- Added a fallback in the polling tick for the race where that notification fires before the mod's script is installed.
+- Changing the watch-folder settings re-triggers the startup sync.
+- Added a harness test covering the startup path.
+
 ## 2.0.1 — performance
 
 - Reduced rotating content verification from 10 files per tick to 2, keeping the same-size/same-mtime safety net at a fraction of the I/O cost.

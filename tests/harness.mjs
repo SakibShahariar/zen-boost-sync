@@ -79,6 +79,24 @@ const PathUtils = {
   profileDir: tmp,
 };
 
+const observers = new Map();
+const servicesObs = {
+  addObserver(observer, topic) {
+    if (!observers.has(topic)) {
+      observers.set(topic, new Set());
+    }
+    observers.get(topic).add(observer);
+  },
+  removeObserver(observer, topic) {
+    observers.get(topic)?.delete(observer);
+  },
+  notifyObservers(subject, topic) {
+    for (const observer of observers.get(topic) || []) {
+      observer.observe(subject, topic);
+    }
+  },
+};
+
 const manager = {
   registeredDomains: new Map(),
   saves: [],
@@ -97,6 +115,7 @@ Object.assign(globalThis, {
     dirsvc: { get: () => ({ path: os.homedir() }) },
     env: { get: () => os.homedir() },
     wm: { getMostRecentWindow: () => fakeWindow },
+    obs: servicesObs,
   },
   IOUtils,
   PathUtils,
@@ -157,9 +176,6 @@ function check(name, fn) {
 }
 
 try {
-  addDomain("github.com", "GitHub Dark");
-  addDomain("example.com", "Example Boost");
-
   await check("initial discovery does not apply a boost", async () => {
     await write("github.json", { boostName: "GitHub Dark", brightness: 0.5 });
     await tick();
@@ -170,10 +186,22 @@ try {
     assert.equal(manager.saves.length, 0);
   });
 
+  await check("startup sync applies files after Zen loads its boosts", async () => {
+    addDomain("github.com", "GitHub Dark");
+    addDomain("example.com", "Example Boost");
+    servicesObs.notifyObservers(null, "zen-boosts-update");
+    // Wait for the observer's async file reads to finish.
+    for (let i = 0; i < 50 && manager.saves.length === 0; i++) {
+      await new Promise(resolve => setTimeout(resolve, 5));
+    }
+    assert.equal(manager.saves.length, 1);
+    assert.equal(activeData("github.com").brightness, 0.5);
+  });
+
   await check("a changed file updates every domain with the same boostName", async () => {
     await write("github.json", { boostName: "GitHub Dark", brightness: 0.9 });
     await tick();
-    assert.equal(manager.saves.length, 1);
+    assert.equal(manager.saves.length, 2);
     assert.equal(lastSave().domain, "github.com");
     assert.equal(activeData("github.com").brightness, 0.9);
     assert.equal(activeData("github.com").changeWasMade, true);
@@ -184,7 +212,7 @@ try {
     await write("github.json", { boostName: "GitHub Dark", brightness: 0.9 });
     await fs.utimes(target, new Date(), new Date(Date.now() + 5000));
     await tick();
-    assert.equal(manager.saves.length, 1);
+    assert.equal(manager.saves.length, 2);
   });
 
   await check("explicit domains target exact hostnames", async () => {
@@ -194,7 +222,7 @@ try {
       brightness: 0.2,
     });
     await tick();
-    assert.equal(manager.saves.length, 2);
+    assert.equal(manager.saves.length, 3);
     assert.equal(lastSave().domain, "example.com");
     assert.equal(activeData("example.com").boostName, "Other Name");
     assert.equal(activeData("github.com").brightness, 0.9);
@@ -208,7 +236,7 @@ try {
     );
     await fs.rename(file("github.json.tmp"), file("github.json"));
     await tick();
-    assert.equal(manager.saves.length, 3);
+    assert.equal(manager.saves.length, 4);
     assert.equal(activeData("github.com").brightness, 0.1);
   });
 
@@ -216,7 +244,7 @@ try {
     prefs.set("extensions.zen-boost-sync.notify-errors", true);
     await IOUtils.writeUTF8(file("broken.json"), "{ not json");
     await tick();
-    assert.equal(manager.saves.length, 3);
+    assert.equal(manager.saves.length, 4);
     assert.ok(
       toasts.some(t => t.label.textContent?.includes("invalid JSON in broken.json")),
       "expected an error toast"
@@ -238,7 +266,7 @@ try {
     const second = tick();
     await Promise.all([first, second]);
     IOUtils.readUTF8 = originalRead;
-    assert.equal(manager.saves.length, 4);
+    assert.equal(manager.saves.length, 5);
     assert.equal(activeData("github.com").brightness, 0.42);
   });
 

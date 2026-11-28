@@ -53,6 +53,8 @@
   let tickCount = 0;
   let verifyCursor = 0;
   let firstTick = true;
+  let startupSyncPending = true;
+  let startupSyncRunning = false;
   let lastErrorToastAt = 0;
   let stopped = false;
 
@@ -404,6 +406,91 @@
     }
   }
 
+  async function ensureFolder(folder) {
+    if (folder.autoCreate && !createdFolders.has(folder.path)) {
+      try {
+        await IOUtils.makeDirectory(folder.path, { createAncestors: true });
+        createdFolders.add(folder.path);
+      } catch (e) {
+        warn(`Could not create ${folder.path}:`, e);
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Apply everything already on disk once Zen has loaded its boosts. This
+   * catches edits made while Zen was closed. Zen announces "zen-boosts-update"
+   * when its store is ready; the tick fallback covers the race where that
+   * notification fires before this script is installed.
+   */
+  async function startupSync() {
+    if (!startupSyncPending || startupSyncRunning) {
+      return;
+    }
+    startupSyncRunning = true;
+    let appliedFiles = 0;
+
+    try {
+      const seen = new Set();
+      const visited = new Set();
+      for (const folder of getWatchFolders()) {
+        if (!(await ensureFolder(folder))) {
+          continue;
+        }
+        await scanFolder(folder.path, seen, new Map(), 0, visited);
+      }
+
+      for (const path of seen) {
+        if (!fileState.has(path)) {
+          try {
+            await bootstrapFile(path, signatureOf(await IOUtils.stat(path)));
+          } catch (e) {
+            warn(`Could not stat ${path} during startup sync:`, e);
+          }
+        }
+      }
+      firstTick = false;
+
+      for (const path of seen) {
+        const state = fileState.get(path);
+        if (!state || state.error || !state.hash || appliedHashes.has(state.hash)) {
+          continue;
+        }
+        try {
+          const data = JSON.parse(await IOUtils.readUTF8(path));
+          if (!data || typeof data.boostName !== "string" || !data.boostName.trim()) {
+            continue;
+          }
+          data.boostName = data.boostName.trim();
+          const count = applyBoost(data);
+          if (count > 0) {
+            appliedHashes.add(state.hash);
+            unmatched.delete(path);
+            appliedFiles++;
+          } else {
+            unmatched.set(path, { data, hash: state.hash });
+          }
+        } catch (e) {
+          warn(`Could not sync ${path} at startup:`, e);
+        }
+      }
+
+      if (appliedFiles > 0) {
+        notifyStatus(
+          `Zen Boost Sync: synced ${appliedFiles} boost file${
+            appliedFiles === 1 ? "" : "s"
+          } at startup`
+        );
+      }
+      log(`Startup sync applied ${appliedFiles} file(s).`);
+    } finally {
+      startupSyncRunning = false;
+      startupSyncPending = false;
+    }
+  }
+
   function retryUnmatched() {
     if (!unmatched.size) {
       return;
@@ -537,14 +624,8 @@
       const visited = new Set();
 
       for (const folder of folders) {
-        if (folder.autoCreate && !createdFolders.has(folder.path)) {
-          try {
-            await IOUtils.makeDirectory(folder.path, { createAncestors: true });
-            createdFolders.add(folder.path);
-          } catch (e) {
-            warn(`Could not create ${folder.path}:`, e);
-            continue;
-          }
+        if (!(await ensureFolder(folder))) {
+          continue;
         }
         await scanFolder(folder.path, seen, changed, 0, visited);
       }
@@ -563,6 +644,14 @@
           await bootstrapFile(path, signature);
         }
         changed.clear();
+      }
+
+      if (
+        startupSyncPending &&
+        !startupSyncRunning &&
+        gZenBoostsManager.registeredDomains.size > 0
+      ) {
+        await startupSync();
       }
 
       for (const [path, signature] of changed) {
@@ -620,11 +709,20 @@
       appliedHashes.clear();
       warnedFolders.clear();
       firstTick = true;
+      startupSyncPending = true;
       if (timer) {
         clearTimeout(timer);
         timer = null;
       }
       tick();
+    },
+  };
+
+  const boostReadyObserver = {
+    observe(subject, topic) {
+      if (topic === "zen-boosts-update" && startupSyncPending) {
+        startupSync();
+      }
     },
   };
 
@@ -640,6 +738,7 @@
     try {
       Services.prefs.removeObserver("", prefObserver);
       Services.prefs.removeObserver(LEGACY_PATH_PREF, prefObserver);
+      Services.obs.removeObserver(boostReadyObserver, "zen-boosts-update");
     } catch (e) {
       // Best effort during shutdown.
     }
@@ -662,6 +761,7 @@
   migrateLegacyPref();
   Services.prefs.addObserver("", prefObserver);
   Services.prefs.addObserver(LEGACY_PATH_PREF, prefObserver);
+  Services.obs.addObserver(boostReadyObserver, "zen-boosts-update");
   if (typeof window !== "undefined") {
     window.addEventListener("unload", stop, { once: true });
   }
