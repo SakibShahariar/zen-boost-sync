@@ -46,6 +46,7 @@
   const appliedHashes = new Set(); // hashes already applied at least once
   const unmatched = new Map(); // path -> { data, hash } waiting for a domain
   const warnedFolders = new Set();
+  const createdFolders = new Set();
 
   let running = false;
   let timer = null;
@@ -425,26 +426,16 @@
     }
   }
 
-  async function scanFolder(dirPath, autoCreate, seen, changed, depth, visited) {
+  async function scanFolder(dirPath, seen, changed, depth, visited) {
     if (depth > 8 || visited.has(dirPath)) {
       return;
     }
     visited.add(dirPath);
 
     try {
-      if (autoCreate) {
-        await IOUtils.makeDirectory(dirPath, { createAncestors: true });
-      }
-      if (!(await IOUtils.exists(dirPath))) {
-        if (!warnedFolders.has(dirPath)) {
-          warnedFolders.add(dirPath);
-          warn(`Watch directory does not exist: ${dirPath}`);
-        }
-        return;
-      }
-      warnedFolders.delete(dirPath);
-
+      // getChildren() failing means the folder is missing or unreadable.
       const children = await IOUtils.getChildren(dirPath);
+      warnedFolders.delete(dirPath);
       for (const child of children) {
         let stat;
         try {
@@ -454,7 +445,7 @@
         }
         if (stat.type === "directory") {
           if (getBool(P_RECURSIVE, false)) {
-            await scanFolder(child, false, seen, changed, depth + 1, visited);
+            await scanFolder(child, seen, changed, depth + 1, visited);
           }
           continue;
         }
@@ -478,7 +469,10 @@
         }
       }
     } catch (e) {
-      error(`Could not scan ${dirPath}:`, e);
+      if (!warnedFolders.has(dirPath)) {
+        warnedFolders.add(dirPath);
+        warn(`Cannot read watch directory ${dirPath}:`, e);
+      }
     }
   }
 
@@ -496,7 +490,10 @@
       return;
     }
     verifyCursor %= paths.length;
-    const sampleSize = Math.min(10, paths.length);
+    // Keep verification cheap: two small JSON reads per tick. With many files
+    // this still gives full coverage every few seconds, while stat signatures
+    // remain the fast path for the vast majority of edits.
+    const sampleSize = Math.min(2, paths.length);
     for (let i = 0; i < sampleSize; i++) {
       const path = paths[(verifyCursor + i) % paths.length];
       const state = fileState.get(path);
@@ -540,7 +537,16 @@
       const visited = new Set();
 
       for (const folder of folders) {
-        await scanFolder(folder.path, folder.autoCreate, seen, changed, 0, visited);
+        if (folder.autoCreate && !createdFolders.has(folder.path)) {
+          try {
+            await IOUtils.makeDirectory(folder.path, { createAncestors: true });
+            createdFolders.add(folder.path);
+          } catch (e) {
+            warn(`Could not create ${folder.path}:`, e);
+            continue;
+          }
+        }
+        await scanFolder(folder.path, seen, changed, 0, visited);
       }
       log(`Scan: ${seen.size} file(s), ${changed.size} signature change(s).`);
 
@@ -595,7 +601,7 @@
     if (stopped || globalThis.__ZEN_BOOST_SYNC_MANUAL_TICKS) {
       return;
     }
-    timer = setTimeout(tick, getInt(P_INTERVAL, 350, 100, 10000));
+    timer = setTimeout(tick, getInt(P_INTERVAL, 500, 100, 10000));
   }
 
   const prefObserver = {
@@ -660,5 +666,5 @@
     window.addEventListener("unload", stop, { once: true });
   }
   schedule();
-  log(`Watching for boost files. Polling every ${getInt(P_INTERVAL, 350)}ms.`);
+  log(`Watching for boost files. Polling every ${getInt(P_INTERVAL, 500)}ms.`);
 })();

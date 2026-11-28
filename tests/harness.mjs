@@ -107,7 +107,7 @@ Object.assign(globalThis, {
 });
 
 prefs.set("extensions.zen-boost-sync.watch-folders", tmp);
-prefs.set("extensions.zen-boost-sync.poll-interval", 350);
+prefs.set("extensions.zen-boost-sync.poll-interval", 500);
 prefs.set("extensions.zen-boost-sync.debounce-ms", 0);
 prefs.set("extensions.zen-boost-sync.show-toasts", false);
 prefs.set("extensions.zen-boost-sync.notify-errors", false);

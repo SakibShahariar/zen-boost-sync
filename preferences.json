@@ -34,10 +34,10 @@
     "label": "Check interval",
     "description": "How often files are checked. Only file metadata is read on each check.",
     "value": "num",
-    "defaultValue": 350,
+    "defaultValue": 500,
     "options": [
       { "label": "Fast (150 ms)", "value": 150 },
-      { "label": "Balanced (350 ms)", "value": 350 },
+      { "label": "Balanced (500 ms)", "value": 500 },
       { "label": "Relaxed (1000 ms)", "value": 1000 }
     ]
   },

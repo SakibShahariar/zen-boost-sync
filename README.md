@@ -55,7 +55,7 @@ Open **Settings → Sine Mods → Zen Boost Sync**.
 | --- | --- | --- |
 | Watch folders | *(empty)* | Absolute paths, one per line or comma-separated. `~/...` is expanded. Empty means `~/.config/zen-boosts/`. |
 | Scan subfolders too | off | Recursively scan nested directories (up to 8 levels). |
-| Check interval | 350 ms | How often file metadata is checked. Valid range 100–10000 ms. |
+| Check interval | 500 ms | How often file metadata is checked. Valid range 100–10000 ms. |
 | Save debounce | 150 ms | Quiet period before applying a changed file. Raise it if your editor writes in several steps. |
 | Show a toast when a Boost is applied | on | Status notification for successful syncs. |
 | Show a toast for invalid Boost files | on | Notification for invalid JSON / missing `boostName`. Errors are always logged to the browser console. |

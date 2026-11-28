@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1 — performance
+
+- Reduced rotating content verification from 10 files per tick to 2, keeping the same-size/same-mtime safety net at a fraction of the I/O cost.
+- Restored the default check interval to 500 ms (options: 150 / 500 / 1000 ms).
+- Removed redundant per-tick IPC: the default folder is created once, and directory existence is no longer checked separately from listing it.
+- Benchmark with 20 boost files: ~3.2–3.5 ms per tick vs the original mod's ~3.8–4.0 ms (roughly 10–20% less work). Disabling verification entirely would be faster, but this keeps the coarse-mtime safety net.
+
 ## 2.0.0 — Zen Boost Sync
 
 First release of the fork. Rewritten watcher and safer boost matching.
