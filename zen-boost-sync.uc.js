@@ -35,6 +35,7 @@
   const P_TOASTS = PREFIX + "show-toasts";
   const P_ERROR_TOASTS = PREFIX + "notify-errors";
   const P_DEBUG = PREFIX + "debug-logging";
+  const P_GLOBAL_NAME = PREFIX + "global-boost-name";
 
   // Reusing an existing Fluent id keeps the toast styling/localization intact.
   // The label text is replaced with our own status message after creation.
@@ -47,7 +48,10 @@
   const unmatched = new Map(); // path -> { data, hash } waiting for a domain
   const warnedFolders = new Set();
   const createdFolders = new Set();
+  const globalApplied = new Map(); // host -> hash of the global boost data applied
 
+  let globalTemplate = null;
+  let globalTemplateHash = "";
   let running = false;
   let timer = null;
   let tickCount = 0;
@@ -231,6 +235,81 @@
       }
     }
     return result;
+  }
+
+  function getGlobalName() {
+    return getString(P_GLOBAL_NAME, "Matugen").trim();
+  }
+
+  function hostFromUri(uri) {
+    if (!uri || (uri.scheme !== "http" && uri.scheme !== "https")) {
+      return "";
+    }
+    return uri.host || "";
+  }
+
+  function cloneBoostData(data) {
+    if (typeof structuredClone === "function") {
+      return structuredClone(data);
+    }
+    return JSON.parse(JSON.stringify(data));
+  }
+
+  /** Finds the named Boost already stored in Zen and snapshots its data. */
+  function refreshGlobalTemplate() {
+    const name = getGlobalName();
+    if (!name) {
+      globalTemplate = null;
+      globalTemplateHash = "";
+      return null;
+    }
+    for (const domainEntry of gZenBoostsManager.registeredDomains.values()) {
+      for (const boostEntry of domainEntry.boostEntries?.values() || []) {
+        const data = boostEntry.boostData;
+        if (data && data.boostName === name) {
+          const hash = hashString(JSON.stringify(data));
+          if (hash !== globalTemplateHash) {
+            globalTemplateHash = hash;
+            globalTemplate = cloneBoostData(data);
+            // The source Boost changed (e.g. matugen regenerated it): push the
+            // new data to every site that is already using it.
+            for (const host of globalApplied.keys()) {
+              applyGlobalToHost(host, globalTemplate, true);
+            }
+          } else if (!globalTemplate) {
+            globalTemplate = cloneBoostData(data);
+          }
+          return globalTemplate;
+        }
+      }
+    }
+    return globalTemplate;
+  }
+
+  function applyGlobalToHost(host, template, force = false) {
+    if (!host || !template) {
+      return false;
+    }
+    if (!force && globalApplied.get(host) === globalTemplateHash) {
+      return false;
+    }
+    const applied = applyToDomain(host, template, template.boostName, true);
+    if (applied > 0) {
+      globalApplied.set(host, globalTemplateHash);
+    }
+    return applied > 0;
+  }
+
+  function applyGlobalToOpenTabs() {
+    const template = refreshGlobalTemplate();
+    if (!template) {
+      return;
+    }
+    for (const win of Services.wm.getEnumerator("navigator:browser")) {
+      for (const tab of win.gBrowser?.tabs || []) {
+        applyGlobalToHost(hostFromUri(tab.linkedBrowser?.currentURI), template);
+      }
+    }
   }
 
   function notifyStatus(text, isError = false) {
@@ -452,6 +531,10 @@
         }`
       );
       log(`Applied "${data.boostName}" from ${path} to ${updated} site(s).`);
+      if (data.boostName === getGlobalName()) {
+        // The global Boost's data changed: refresh the template and reapply it.
+        applyGlobalToOpenTabs();
+      }
     } else {
       unmatched.set(path, { data, hash });
       log(`No active boost currently matches "${data.boostName}" from ${path}.`);
@@ -557,6 +640,7 @@
         );
       }
       log(`Startup sync applied ${appliedFiles} file(s).`);
+      applyGlobalToOpenTabs();
     } finally {
       startupSyncRunning = false;
       startupSyncPending = false;
@@ -787,6 +871,52 @@
         timer = null;
       }
       tick();
+      if (topic === P_GLOBAL_NAME) {
+        globalApplied.clear();
+        globalTemplate = null;
+        globalTemplateHash = "";
+        applyGlobalToOpenTabs();
+      }
+    },
+  };
+
+  const progressListener = {
+    onLocationChange(webProgress, request, uri) {
+      if (!webProgress || !webProgress.isTopLevel) {
+        return;
+      }
+      const host = hostFromUri(uri);
+      if (!host) {
+        return;
+      }
+      const template = refreshGlobalTemplate();
+      if (template) {
+        applyGlobalToHost(host, template);
+      }
+    },
+  };
+  if (ChromeUtils.generateQI && Ci.nsIWebProgressListener) {
+    progressListener.QueryInterface = ChromeUtils.generateQI([
+      Ci.nsIWebProgressListener,
+    ]);
+  }
+
+  const watchedWindows = new Set();
+  function watchWindow(win) {
+    if (!win || !win.gBrowser || watchedWindows.has(win)) {
+      return;
+    }
+    watchedWindows.add(win);
+    try {
+      win.gBrowser.addProgressListener(progressListener);
+    } catch (e) {
+      warn("Could not install the navigation listener:", e);
+    }
+  }
+
+  const windowObserver = {
+    observe(subject) {
+      watchWindow(subject);
     },
   };
 
@@ -811,6 +941,11 @@
       Services.prefs.removeObserver("", prefObserver);
       Services.prefs.removeObserver(LEGACY_PATH_PREF, prefObserver);
       Services.obs.removeObserver(boostReadyObserver, "zen-boosts-update");
+      Services.obs.removeObserver(windowObserver, "browser-window-created");
+      for (const win of watchedWindows) {
+        win.gBrowser?.removeProgressListener(progressListener);
+      }
+      watchedWindows.clear();
     } catch (e) {
       // Best effort during shutdown.
     }
@@ -822,6 +957,7 @@
   gZenBoostsManager.__zenBoostSync = {
     tick,
     stop,
+    applyGlobalToHost: host => applyGlobalToHost(host, refreshGlobalTemplate()),
     snapshot: () => ({
       files: Array.from(fileState.keys()),
       pending: Array.from(pending.keys()),
@@ -834,6 +970,10 @@
   Services.prefs.addObserver("", prefObserver);
   Services.prefs.addObserver(LEGACY_PATH_PREF, prefObserver);
   Services.obs.addObserver(boostReadyObserver, "zen-boosts-update");
+  Services.obs.addObserver(windowObserver, "browser-window-created");
+  for (const win of Services.wm.getEnumerator("navigator:browser")) {
+    watchWindow(win);
+  }
   if (typeof window !== "undefined") {
     window.addEventListener("unload", stop, { once: true });
   }

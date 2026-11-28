@@ -149,7 +149,10 @@ Object.assign(globalThis, {
     prefs: prefBranch,
     dirsvc: { get: () => ({ path: os.homedir() }) },
     env: { get: () => os.homedir() },
-    wm: { getMostRecentWindow: () => fakeWindow },
+    wm: {
+      getMostRecentWindow: () => fakeWindow,
+      getEnumerator: () => [],
+    },
     obs: servicesObs,
   },
   IOUtils,
@@ -316,6 +319,23 @@ try {
     assert.equal(activeData("newsite.com").boostName, "New Site Boost");
     assert.equal(activeData("newsite.com").brightness, 0.33);
     assert.equal(manager.saves.length, 6);
+  });
+
+  await check("a named global boost is cloned onto any visited site", async () => {
+    prefs.set("extensions.zen-boost-sync.global-boost-name", "Matugen");
+    addDomain("matugen-source.com", "Matugen");
+    const template = activeData("matugen-source.com");
+    template.brightness = 0.77;
+
+    manager.__zenBoostSync.applyGlobalToHost("every-site.com");
+    assert.ok(manager.registeredDomains.has("every-site.com"));
+    assert.equal(activeData("every-site.com").boostName, "Matugen");
+    assert.equal(activeData("every-site.com").brightness, 0.77);
+    assert.equal(manager.saves.length, 7);
+
+    // Visiting again with unchanged data must not rewrite the boost.
+    manager.__zenBoostSync.applyGlobalToHost("every-site.com");
+    assert.equal(manager.saves.length, 7);
   });
 
   console.log(`\n${results.length} checks passed.`);

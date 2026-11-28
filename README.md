@@ -30,6 +30,15 @@ Only active Boosts are touched. A file with no matching site is kept and retried
 
 **Brand-new sites:** include `domains` (or `domain`) in the file. If that site has no Boost yet, the mod creates and activates one for it immediately, so newly opened tabs follow the color without restarting Zen. Name-only files can only update Boosts that already exist — there is no reliable way to infer a site from a name.
 
+### One Boost on every site
+
+Set **Apply this Boost to every site** in the Sine settings to the name of an existing Boost (default: `Matugen`). The mod snapshots that Boost's data and:
+- copies it to any http(s) site you open — including tabs already open when Zen starts;
+- re-applies the new colors to every site using it when the source Boost changes (for example after matugen regenerates it);
+- skips sites that already have the same data, so navigation doesn't cause constant writes.
+
+Leave the field empty to disable. Note that this overrides site-specific Boosts on the pages you visit; use per-site files only if that's what you want.
+
 ### On launch
 
 Once Zen has finished loading its Boosts, the mod reads every watched file and applies matching Boosts immediately. Edits you made while Zen was closed are therefore picked up at launch, and a toast reports how many files were synced. If no Boosts are registered yet, the sync is retried on the next check.

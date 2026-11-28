@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.4 — global boost
+
+- New setting **Apply this Boost to every site** (default `Matugen`). An existing Boost with that name is cloned onto every http(s) site you visit, including tabs already open at startup.
+- When the source Boost changes, the new data is pushed to every site using it; repeated visits with identical data do not write anything.
+- Clear the setting to disable global mode.
+
 ## 2.0.3 — new sites
 
 - A boost file with explicit `domains` now creates and activates a Boost for sites that don't have one yet, instead of doing nothing until Zen is restarted.
