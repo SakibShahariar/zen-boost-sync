@@ -1,19 +1,19 @@
 # Changelog
 
-## 2.0.4 — global boost
+## 2.3.0 — global boost
 
 - New setting **Apply this Boost to every site** (default `Matugen`). An existing Boost with that name is cloned onto every http(s) site you visit, including tabs already open at startup.
 - When the source Boost changes, the new data is pushed to every site using it; repeated visits with identical data do not write anything.
 - Clear the setting to disable global mode.
 
-## 2.0.3 — new sites
+## 2.2.0 — new sites
 
 - A boost file with explicit `domains` now creates and activates a Boost for sites that don't have one yet, instead of doing nothing until Zen is restarted.
 - Existing inactive Boosts with the same name are reused and activated rather than duplicated.
 - Boost data is normalized with Zen's own field types (without sanitizing locally-authored CSS), so new Boosts behave like imported ones.
 - Added a harness test for creating and activating a Boost for a new site.
 
-## 2.0.2 — startup sync
+## 2.1.0 — startup sync
 
 - Watched files are now applied once when Zen finishes loading its Boosts (`zen-boosts-update`), so edits made while Zen was closed are picked up at launch.
 - Added a fallback in the polling tick for the race where that notification fires before the mod's script is installed.
