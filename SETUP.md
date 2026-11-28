@@ -60,7 +60,7 @@ The mod creates and activates a Boost for those hostnames immediately — no res
 
 Use this when you generate colors elsewhere and want them applied everywhere.
 
-1. Create a Boost in Zen with a name you choose, for example `Global`. It must already exist somewhere in Zen — the mod uses it as the template.
+1. Create a Boost in Zen with a name you choose, for example `Global`, using Zen's built-in Boost editor. It must already exist somewhere in Zen — the mod uses it as the template and does not create the source Boost for you. The [upstream README](https://github.com/UpayanChatterjee/zen-boost-hot-reload#usage) walks through creating and exporting a Boost.
 2. Go to **Settings → Sine Mods → Zen Boost Sync** and set **Apply this Boost to every site** to that exact name. Leave it empty to disable global mode.
 3. That Boost's colors are now copied to every http(s) site you open. Tabs that were already open when Zen started are covered too.
 4. To change the colors everywhere:
@@ -113,7 +113,7 @@ Files must be named `*.json` or have no extension. Dotfiles and editor temporary
 | Edits not detected | Watch folder is an absolute path, file ends in `.json` or has no extension, and the filename isn't a temp pattern. Try increasing **Save debounce**. |
 | Toast says invalid JSON | Fix the JSON syntax or add a `boostName` field. |
 | Edits made while Zen was closed aren't showing | Startup sync runs once Zen has loaded its Boosts; check the console for `[Zen Boost Sync] Startup sync applied ...`. |
-| Global Boost not updating | The named Boost must exist in Zen. Save a watched file with that `boostName`, or navigate again to refresh all sites. |
+| Global Boost not updating | The named Boost must already exist in Zen (create it with Zen's Boost editor). Then save a watched file with that `boostName`, or navigate again to refresh all sites. |
 
 ---
 
