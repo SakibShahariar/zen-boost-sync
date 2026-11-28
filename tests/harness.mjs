@@ -1,0 +1,249 @@
+/**
+ * Local test harness for Zen Boost Sync.
+ *
+ * Stubs the Gecko globals, loads zen-boost-sync.uc.js and drives the watcher
+ * manually (no timers). Run with: node tests/harness.mjs
+ */
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import vm from "node:vm";
+
+const FILE = new URL("../zen-boost-sync.uc.js", import.meta.url);
+const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "zen-boost-sync-"));
+const prefs = new Map();
+const toasts = [];
+
+const prefBranch = {
+  getStringPref: (name, fallback = "") =>
+    prefs.has(name) ? String(prefs.get(name)) : fallback,
+  getIntPref: (name, fallback = 0) =>
+    prefs.has(name) ? Number(prefs.get(name)) : fallback,
+  getBoolPref: (name, fallback = false) =>
+    prefs.has(name) ? Boolean(prefs.get(name)) : fallback,
+  prefHasUserValue: name => prefs.has(name),
+  setStringPref: (name, value) => prefs.set(name, value),
+  setIntPref: (name, value) => prefs.set(name, value),
+  setBoolPref: (name, value) => prefs.set(name, value),
+  addObserver() {},
+  removeObserver() {},
+};
+
+const toastContainer = { children: [] };
+const fakeWindow = {
+  document: { getElementById: () => toastContainer },
+  gZenUIManager: {
+    showToast(id) {
+      const label = { textContent: null };
+      const toast = {
+        _messageId: id,
+        querySelector: () => label,
+      };
+      toastContainer.children.push(toast);
+      toasts.push({ id, label });
+      return Promise.resolve();
+    },
+  },
+  addEventListener() {},
+};
+
+const IOUtils = {
+  exists: async p => {
+    try {
+      await fs.stat(p);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  },
+  makeDirectory: (p, options) =>
+    fs.mkdir(p, { recursive: Boolean(options?.createAncestors) }),
+  getChildren: async p => (await fs.readdir(p)).map(name => path.join(p, name)),
+  stat: async p => {
+    const stat = await fs.stat(p);
+    return {
+      type: stat.isDirectory() ? "directory" : "regular",
+      size: stat.size,
+      lastModified: stat.mtimeMs,
+    };
+  },
+  readUTF8: p => fs.readFile(p, "utf8"),
+  writeUTF8: (p, content) => fs.writeFile(p, content),
+  remove: p => fs.rm(p, { recursive: true, force: true }),
+};
+
+const PathUtils = {
+  join: (...parts) => path.join(...parts),
+  filename: p => path.basename(p),
+  profileDir: tmp,
+};
+
+const manager = {
+  registeredDomains: new Map(),
+  saves: [],
+  saveBoostToStore(boost) {
+    this.saves.push({
+      domain: boost.domain,
+      data: structuredClone(boost.boostEntry.boostData),
+    });
+  },
+};
+
+Object.assign(globalThis, {
+  ChromeUtils: { importESModule: () => ({ gZenBoostsManager: manager }) },
+  Services: {
+    prefs: prefBranch,
+    dirsvc: { get: () => ({ path: os.homedir() }) },
+    env: { get: () => os.homedir() },
+    wm: { getMostRecentWindow: () => fakeWindow },
+  },
+  IOUtils,
+  PathUtils,
+  Ci: { nsIFile: Symbol("nsIFile") },
+  Cc: {},
+  window: fakeWindow,
+  __ZEN_BOOST_SYNC_MANUAL_TICKS: true,
+});
+
+prefs.set("extensions.zen-boost-sync.watch-folders", tmp);
+prefs.set("extensions.zen-boost-sync.poll-interval", 350);
+prefs.set("extensions.zen-boost-sync.debounce-ms", 0);
+prefs.set("extensions.zen-boost-sync.show-toasts", false);
+prefs.set("extensions.zen-boost-sync.notify-errors", false);
+if (process.env.DEBUG_SYNC) {
+  prefs.set("extensions.zen-boost-sync.debug-logging", true);
+}
+
+const source = await fs.readFile(FILE, "utf8");
+vm.runInThisContext(source, { filename: FILE.pathname });
+
+const tick = () => manager.__zenBoostSync.tick();
+const file = name => path.join(tmp, name);
+const write = (name, data) =>
+  IOUtils.writeUTF8(file(name), JSON.stringify(data));
+const lastSave = () => manager.saves[manager.saves.length - 1];
+
+function addDomain(domain, boostName) {
+  const id = `${domain}-id`;
+  manager.registeredDomains.set(domain, {
+    activeBoostId: id,
+    boostEntries: new Map([
+      [
+        id,
+        {
+          boostData: {
+            boostName,
+            brightness: 0.5,
+            changeWasMade: true,
+          },
+        },
+      ],
+    ]),
+  });
+}
+
+function activeData(domain) {
+  const entry = manager.registeredDomains.get(domain);
+  return entry.boostEntries.get(entry.activeBoostId).boostData;
+}
+
+const results = [];
+function check(name, fn) {
+  return fn().then(() => {
+    results.push(name);
+    console.log(`  ✓ ${name}`);
+  });
+}
+
+try {
+  addDomain("github.com", "GitHub Dark");
+  addDomain("example.com", "Example Boost");
+
+  await check("initial discovery does not apply a boost", async () => {
+    await write("github.json", { boostName: "GitHub Dark", brightness: 0.5 });
+    await tick();
+    await tick();
+    if (process.env.DEBUG_SYNC) {
+      console.log("snapshot:", manager.__zenBoostSync.snapshot());
+    }
+    assert.equal(manager.saves.length, 0);
+  });
+
+  await check("a changed file updates every domain with the same boostName", async () => {
+    await write("github.json", { boostName: "GitHub Dark", brightness: 0.9 });
+    await tick();
+    assert.equal(manager.saves.length, 1);
+    assert.equal(lastSave().domain, "github.com");
+    assert.equal(activeData("github.com").brightness, 0.9);
+    assert.equal(activeData("github.com").changeWasMade, true);
+  });
+
+  await check("rewriting identical content is not re-applied", async () => {
+    const target = file("github.json");
+    await write("github.json", { boostName: "GitHub Dark", brightness: 0.9 });
+    await fs.utimes(target, new Date(), new Date(Date.now() + 5000));
+    await tick();
+    assert.equal(manager.saves.length, 1);
+  });
+
+  await check("explicit domains target exact hostnames", async () => {
+    await write("targeted.json", {
+      boostName: "Other Name",
+      domains: ["example.com"],
+      brightness: 0.2,
+    });
+    await tick();
+    assert.equal(manager.saves.length, 2);
+    assert.equal(lastSave().domain, "example.com");
+    assert.equal(activeData("example.com").boostName, "Other Name");
+    assert.equal(activeData("github.com").brightness, 0.9);
+  });
+
+  await check("atomic save (temp file renamed into place) is applied", async () => {
+    await IOUtils.remove(file("github.json"));
+    await IOUtils.writeUTF8(
+      file("github.json.tmp"),
+      JSON.stringify({ boostName: "GitHub Dark", brightness: 0.1 })
+    );
+    await fs.rename(file("github.json.tmp"), file("github.json"));
+    await tick();
+    assert.equal(manager.saves.length, 3);
+    assert.equal(activeData("github.com").brightness, 0.1);
+  });
+
+  await check("invalid JSON is reported but does not crash the watcher", async () => {
+    prefs.set("extensions.zen-boost-sync.notify-errors", true);
+    await IOUtils.writeUTF8(file("broken.json"), "{ not json");
+    await tick();
+    assert.equal(manager.saves.length, 3);
+    assert.ok(
+      toasts.some(t => t.label.textContent?.includes("invalid JSON in broken.json")),
+      "expected an error toast"
+    );
+    prefs.set("extensions.zen-boost-sync.notify-errors", false);
+  });
+
+  await check("concurrent ticks cannot overlap and double-apply", async () => {
+    await write("concurrent.json", {
+      boostName: "GitHub Dark",
+      brightness: 0.42,
+    });
+    const originalRead = IOUtils.readUTF8;
+    IOUtils.readUTF8 = async p => {
+      await new Promise(resolve => setTimeout(resolve, 20));
+      return originalRead(p);
+    };
+    const first = tick();
+    const second = tick();
+    await Promise.all([first, second]);
+    IOUtils.readUTF8 = originalRead;
+    assert.equal(manager.saves.length, 4);
+    assert.equal(activeData("github.com").brightness, 0.42);
+  });
+
+  console.log(`\n${results.length} checks passed.`);
+} finally {
+  manager.__zenBoostSync.stop();
+  await fs.rm(tmp, { recursive: true, force: true });
+}

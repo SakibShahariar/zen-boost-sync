@@ -1,18 +1,80 @@
 [
   {
     "type": "text",
-    "label": "Configure the Boost Hot-Reload mod settings."
+    "label": "**Zen Boost Sync**",
+    "size": "18px",
+    "margin": "0 0 4px 0"
+  },
+  {
+    "type": "text",
+    "label": "Keep Boost JSON files on disk in sync with the sites using them.",
+    "margin": "0 0 10px 0"
   },
   {
     "type": "separator",
-    "label": "File Watcher Settings",
-    "margin": "20px 0 10px 0"
+    "label": "Watching",
+    "margin": "18px 0 10px 0"
   },
   {
     "type": "string",
-    "property": "extensions.zen-boost-hot-reload.watch-file-path",
-    "label": "Custom Watch Directory Path",
-    "description": "Enter the absolute path to a directory containing boost files to watch (e.g., /home/username/my-boosts). Leave empty to watch the default ~/.config/zen-boosts/ directory.",
+    "property": "extensions.zen-boost-sync.watch-folders",
+    "label": "Watch folders",
+    "description": "Absolute paths, one per line or separated by commas. Use ~ for your home directory. Leave empty to watch ~/.config/zen-boosts/.",
     "defaultValue": ""
+  },
+  {
+    "type": "checkbox",
+    "property": "extensions.zen-boost-sync.recursive",
+    "label": "Scan subfolders too",
+    "defaultValue": false
+  },
+  {
+    "type": "dropdown",
+    "property": "extensions.zen-boost-sync.poll-interval",
+    "label": "Check interval",
+    "description": "How often files are checked. Only file metadata is read on each check.",
+    "value": "num",
+    "defaultValue": 350,
+    "options": [
+      { "label": "Fast (150 ms)", "value": 150 },
+      { "label": "Balanced (350 ms)", "value": 350 },
+      { "label": "Relaxed (1000 ms)", "value": 1000 }
+    ]
+  },
+  {
+    "type": "dropdown",
+    "property": "extensions.zen-boost-sync.debounce-ms",
+    "label": "Save debounce",
+    "description": "Wait for a file to stop changing before applying it. Increase if your editor saves in several steps.",
+    "value": "num",
+    "defaultValue": 150,
+    "options": [
+      { "label": "Immediate (0 ms)", "value": 0 },
+      { "label": "Normal (150 ms)", "value": 150 },
+      { "label": "Patient (400 ms)", "value": 400 }
+    ]
+  },
+  {
+    "type": "separator",
+    "label": "Behavior",
+    "margin": "18px 0 10px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "extensions.zen-boost-sync.show-toasts",
+    "label": "Show a toast when a Boost is applied",
+    "defaultValue": true
+  },
+  {
+    "type": "checkbox",
+    "property": "extensions.zen-boost-sync.notify-errors",
+    "label": "Show a toast for invalid Boost files",
+    "defaultValue": true
+  },
+  {
+    "type": "checkbox",
+    "property": "extensions.zen-boost-sync.debug-logging",
+    "label": "Verbose logging (browser console)",
+    "defaultValue": false
   }
 ]

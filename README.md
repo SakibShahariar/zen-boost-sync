@@ -1,89 +1,96 @@
-# Zen Boost Hot Reload
+# Zen Boost Sync
 
-A mod for Zen Browser that automatically watches your Boost files on disk and applies changes in real time. Edit a file, save it, and the browser updates instantly -- no manual re-importing required.
+A [Sine](https://github.com/CosmoCreeper/Sine) mod for [Zen Browser](https://zen-browser.app/) that keeps your Boost JSON files on disk in sync with the sites that use them. Edit a file, save it, and the matching active Boost updates automatically.
 
-This mod is built for the [Sine Mod Engine](https://github.com/CosmoCreeper/Sine).
+This is an enhanced fork of [UpayanChatterjee/zen-boost-hot-reload](https://github.com/UpayanChatterjee/zen-boost-hot-reload).
 
 ---
 
-## What It Does
+## What it does
 
-Zen Browser lets you apply "Boosts" -- visual overrides (colors, CSS, sliders) for individual websites. Normally, when you edit a Boost file on disk, you have to manually re-import it through the Site Control Panel every time.
+Zen Browser "Boosts" are per-site visual overrides (colors, CSS, sliders, etc.). Normally you must re-import a Boost through the Site Control Panel after editing its file. Zen Boost Sync watches folders on disk and applies changes to the matching **active** Boost in real time.
 
-This mod removes that step. It watches a directory for changes and automatically applies the updated Boost to any open tab that uses it.
+### How a file is matched to a site
 
-### How Matching Works
+1. **By name (default):** the `boostName` field in the file is compared with the `boostName` of every active Boost. All matches are updated. Filenames do not matter.
+2. **By explicit domain (optional):** add a `domains` array (or a single `domain` string) to the file to target exact hostnames, regardless of the Boost's name:
 
-When a file changes, the mod reads it and looks for the `boostName` field inside the JSON. It then finds every domain in your browser that has an active Boost with that same name and updates it. This means the file name itself does not matter -- only the `boostName` inside the JSON is used for matching.
+```json
+{
+  "boostName": "GitHub Dark",
+  "domains": ["github.com", "gist.github.com"],
+  "brightness": 0.4,
+  "contrast": 0.8,
+  "zapSelectors": ["#hero"],
+  "customCSS": "body { font-size: 14px; }"
+}
+```
+
+Only active Boosts are touched. A file with no matching site is kept and retried periodically, so you can edit a Boost file before applying a Boost to that site. The old behavior of applying a file to whatever tab was focused (even when names differed) was removed — it could silently put the wrong Boost on the wrong site.
 
 ---
 
 ## Installation
 
-This mod is installed through Sine, the mod manager for Zen Browser.
+1. In Zen, go to **Settings → Sine Mods**, open the Sine settings (gear icon), and enable:
+   - **Enable installing mods from unofficial sources**
+   - **Allow External JS**
+2. Paste this URL into the install field and confirm:
 
-**Two Sine settings must be enabled for this mod to work:**
-
-1. Open Zen Browser and go to **Settings > Sine Mods**.
-2. Open the Sine settings menu (the gear icon).
-3. Enable **"Enable installing mods from unofficial sources"** -- this allows you to install mods from GitHub URLs.
-4. Enable **"Allow External JS"** -- this allows Sine to load JavaScript from mods not published on the official store. Without this, the hot-reload script will not run.
-5. Paste the following URL into the installation field and confirm:
    ```
-   https://github.com/UpayanChatterjee/zen-boost-hot-reload
+   https://github.com/SakibShahariar/zen-boost-sync
    ```
-6. Restart Zen Browser.
 
-After restarting, the mod is active. A watch directory is created automatically at `~/.config/zen-boosts/`.
+3. Restart Zen.
+
+On first run the default watch folder `~/.config/zen-boosts/` is created automatically. If you are upgrading from the upstream mod, its custom watch path is migrated automatically.
 
 ---
 
-## Configuration
+## Settings
 
-### Default: Watch `~/.config/zen-boosts/`
+Open **Settings → Sine Mods → Zen Boost Sync**.
 
-Out of the box, the mod watches `~/.config/zen-boosts/` for any `.json` files (or files with no extension). This directory is created automatically on first run.
+| Setting | Default | Description |
+| --- | --- | --- |
+| Watch folders | *(empty)* | Absolute paths, one per line or comma-separated. `~/...` is expanded. Empty means `~/.config/zen-boosts/`. |
+| Scan subfolders too | off | Recursively scan nested directories (up to 8 levels). |
+| Check interval | 350 ms | How often file metadata is checked. Valid range 100–10000 ms. |
+| Save debounce | 150 ms | Quiet period before applying a changed file. Raise it if your editor writes in several steps. |
+| Show a toast when a Boost is applied | on | Status notification for successful syncs. |
+| Show a toast for invalid Boost files | on | Notification for invalid JSON / missing `boostName`. Errors are always logged to the browser console. |
+| Verbose logging | off | Detailed watcher logs in the browser console. |
 
-Place your Boost JSON files in this directory. The file name does not matter -- only the `boostName` field inside the JSON is used for matching.
-
-Example directory structure:
-
-```
-~/.config/zen-boosts/
-  github.json
-  youtube.json
-  reddit.json
-```
-
-Each file should contain a `boostName` that matches the name of the Boost currently applied to the target website in your browser.
-
-### Custom Directory
-
-You can point the mod at a different directory instead of the default one.
-
-1. Go to **Settings > Sine Mods**.
-2. Find **Zen Boost Hot Reload** and open its settings.
-3. Enter the absolute path to a directory in the text field (for example, `/home/username/my-boosts`).
-4. The change takes effect immediately -- no restart needed.
-
-When a custom path is set, the mod watches that directory instead. The default `~/.config/zen-boosts/` directory is ignored. If you clear the field, the mod reverts to the default.
-
-You can provide the path with or without a trailing slash -- both work.
+All settings take effect immediately — no restart required.
 
 ---
 
 ## Usage
 
-1. Apply a Boost to a website using Zen Browser's normal process and export the boost.
-2. Select a suitable location on disk to export the boost to. If you are using the default setup, export it to `~/.config/zen-boosts/`.
-3. Open the file in any text editor.
-4. Make changes (adjust `brightness`, `contrast`, `customCSS`, `zapSelectors`, etc.).
-5. Save the file.
+1. Apply a Boost to a site using Zen's normal process and export it as JSON into a watched folder.
+2. Open the file in any text editor and change `brightness`, `contrast`, `customCSS`, `zapSelectors`, etc.
+3. Save. The change is applied within roughly one check interval plus the debounce, and a toast confirms it.
 
-The mod detects the change within about half a second and applies it. A toast notification appears in the browser confirming the update.
+Notes:
+- Files must be named `*.json` or have no extension. Dotfiles and common editor temporary files (`.tmp`, `.swp`, `*.bak`, `*~`, …) are ignored.
+- Atomic saves (write to temp, then rename) are supported.
+- Editing formatting only (whitespace/key order) does not trigger a re-apply, because changes are detected by parsed content hash.
+- Multiple files with the same `boostName` are fine; the last distinct change wins.
+
+---
+
+## Development
+
+Run the local test harness (Node 18+):
+
+```bash
+node tests/harness.mjs
+```
+
+It stubs the Gecko globals, loads `zen-boost-sync.uc.js`, and checks initial discovery, name matching, explicit domains, atomic saves, invalid JSON, duplicate-content detection, and overlapping-tick safety.
 
 ---
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+MIT — see [LICENSE](LICENSE). Original mod by Upayan Chatterjee; fork and improvements by Sakib Shahariar.

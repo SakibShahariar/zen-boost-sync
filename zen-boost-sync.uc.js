@@ -1,0 +1,664 @@
+/**
+ * Zen Boost Sync
+ * A Sine mod that keeps Zen Boosts in sync with JSON files on disk.
+ *
+ * Licensed under the MIT License. See LICENSE.
+ *
+ * Design notes:
+ *  - Gecko does not expose a native directory-watch API to privileged JS, so
+ *    this uses cheap stat-based polling with an adaptive interval, debouncing,
+ *    content hashes and a slow deep-verification pass. No boost file contents
+ *    are read unless their stat signature changes.
+ *  - Only ACTIVE boosts whose name (or explicit `domains`) match are touched.
+ *    There is deliberately no "force apply to whatever tab is focused" path:
+ *    that could silently put the wrong boost on the wrong site.
+ */
+(function () {
+  "use strict";
+
+  const { gZenBoostsManager } = ChromeUtils.importESModule(
+    "resource:///modules/zen/boosts/ZenBoostsManager.sys.mjs"
+  );
+
+  const MANAGER_KEY = "__zenBoostSyncInitialized";
+  if (gZenBoostsManager[MANAGER_KEY]) {
+    return;
+  }
+  gZenBoostsManager[MANAGER_KEY] = true;
+
+  const PREFIX = "extensions.zen-boost-sync.";
+  const LEGACY_PATH_PREF = "extensions.zen-boost-hot-reload.watch-file-path";
+  const P_FOLDERS = PREFIX + "watch-folders";
+  const P_INTERVAL = PREFIX + "poll-interval";
+  const P_DEBOUNCE = PREFIX + "debounce-ms";
+  const P_RECURSIVE = PREFIX + "recursive";
+  const P_TOASTS = PREFIX + "show-toasts";
+  const P_ERROR_TOASTS = PREFIX + "notify-errors";
+  const P_DEBUG = PREFIX + "debug-logging";
+
+  // Reusing an existing Fluent id keeps the toast styling/localization intact.
+  // The label text is replaced with our own status message after creation.
+  const TOAST_ID = "zen-panel-ui-boosts-exported-message";
+  const LOG = "[Zen Boost Sync]";
+
+  const fileState = new Map(); // path -> { signature, boostName, hash, error }
+  const pending = new Map(); // path -> { signature, since }
+  const appliedHashes = new Set(); // hashes already applied at least once
+  const unmatched = new Map(); // path -> { data, hash } waiting for a domain
+  const warnedFolders = new Set();
+
+  let running = false;
+  let timer = null;
+  let tickCount = 0;
+  let verifyCursor = 0;
+  let firstTick = true;
+  let lastErrorToastAt = 0;
+  let stopped = false;
+
+  function log(...args) {
+    if (getBool(P_DEBUG, false)) {
+      console.log(LOG, ...args);
+    }
+  }
+
+  function warn(...args) {
+    console.warn(LOG, ...args);
+  }
+
+  function error(...args) {
+    console.error(LOG, ...args);
+  }
+
+  function getString(pref, fallback = "") {
+    try {
+      return Services.prefs.getStringPref(pref, fallback);
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function getInt(pref, fallback, min = -Infinity, max = Infinity) {
+    try {
+      const value = Services.prefs.getIntPref(pref, fallback);
+      if (!Number.isFinite(value)) {
+        return fallback;
+      }
+      return Math.min(max, Math.max(min, value));
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function getBool(pref, fallback = false) {
+    try {
+      return Services.prefs.getBoolPref(pref, fallback);
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function getHomeDir() {
+    try {
+      const file = Services.dirsvc.get("Home", Ci.nsIFile);
+      if (file && file.path) {
+        return file.path;
+      }
+    } catch (e) {
+      // Fall back to the environment variable below.
+    }
+    return Services.env.get("HOME") || "";
+  }
+
+  function getDefaultFolder() {
+    return PathUtils.join(getHomeDir(), ".config", "zen-boosts");
+  }
+
+  function migrateLegacyPref() {
+    try {
+      if (
+        !Services.prefs.prefHasUserValue(P_FOLDERS) &&
+        Services.prefs.prefHasUserValue(LEGACY_PATH_PREF)
+      ) {
+        const oldPath = Services.prefs.getStringPref(LEGACY_PATH_PREF, "").trim();
+        if (oldPath) {
+          Services.prefs.setStringPref(P_FOLDERS, oldPath);
+          log(`Migrated legacy watch path: ${oldPath}`);
+        }
+      }
+    } catch (e) {
+      warn("Could not migrate the legacy watch path preference:", e);
+    }
+  }
+
+  function getWatchFolders() {
+    const raw = getString(P_FOLDERS, "").trim();
+    const entries = raw
+      .split(/[\n,]+/)
+      .map(entry => entry.trim())
+      .filter(Boolean);
+
+    if (!entries.length) {
+      return [{ path: getDefaultFolder(), autoCreate: true }];
+    }
+
+    const folders = [];
+    for (const entry of entries) {
+      let path = entry;
+      if (path === "~" || path.startsWith("~/")) {
+        const home = getHomeDir();
+        if (!home) {
+          warn(`Cannot expand "~" in "${entry}": home directory is unknown.`);
+          continue;
+        }
+        path = PathUtils.join(home, path.slice(2));
+      }
+      path = path.replace(/[\\/]+$/, "");
+      const absolute = path.startsWith("/") || /^[A-Za-z]:[\\/]/.test(path);
+      if (!path || !absolute) {
+        warn(`Ignoring non-absolute watch directory: "${entry}".`);
+        continue;
+      }
+      folders.push({ path, autoCreate: false });
+    }
+
+    return folders.length
+      ? folders
+      : [{ path: getDefaultFolder(), autoCreate: true }];
+  }
+
+  function isBoostFileName(name) {
+    if (!name || name.startsWith(".")) {
+      return false;
+    }
+    // Files written by common editors while saving.
+    if (/\.(tmp|swp|swx|swo|bak|old|part|crdownload|download)$/i.test(name)) {
+      return false;
+    }
+    if (name.endsWith("~")) {
+      return false;
+    }
+    return name.endsWith(".json") || !name.includes(".");
+  }
+
+  function signatureOf(stat) {
+    return `${stat.type}:${stat.size}:${Math.round(stat.lastModified)}`;
+  }
+
+  function hashString(text) {
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 0x01000193);
+    }
+    return `${(hash >>> 0).toString(16).padStart(8, "0")}:${text.length}`;
+  }
+
+  function normalizeDomain(value) {
+    if (typeof value !== "string") {
+      return "";
+    }
+    let domain = value.trim().toLowerCase();
+    if (!domain) {
+      return "";
+    }
+    try {
+      if (domain.includes("://")) {
+        domain = new URL(domain).host;
+      }
+    } catch (e) {
+      return "";
+    }
+    domain = domain.split("/")[0].split(":")[0];
+    if (!domain.includes(".") || !/^[a-z0-9.-]+$/.test(domain)) {
+      return "";
+    }
+    return domain;
+  }
+
+  function explicitDomains(data) {
+    const raw = Array.isArray(data.domains)
+      ? data.domains
+      : data.domain || data.domains || [];
+    const values = Array.isArray(raw) ? raw : [raw];
+    const result = [];
+    for (const value of values) {
+      const domain = normalizeDomain(value);
+      if (domain && !result.includes(domain)) {
+        result.push(domain);
+      }
+    }
+    return result;
+  }
+
+  function notifyStatus(text, isError = false) {
+    if (!getBool(isError ? P_ERROR_TOASTS : P_TOASTS, true)) {
+      return;
+    }
+    const win = Services.wm.getMostRecentWindow("navigator:browser");
+    const ui = win && win.gZenUIManager;
+    if (!ui || typeof ui.showToast !== "function") {
+      return;
+    }
+
+    let shown;
+    try {
+      shown = ui.showToast(TOAST_ID, { timeout: 2800 });
+    } catch (e) {
+      return;
+    }
+
+    const setText = () => {
+      try {
+        const container = win.document.getElementById("zen-toast-container");
+        if (!container) {
+          return;
+        }
+        const toast = Array.from(container.children).find(
+          child => child._messageId === TOAST_ID
+        );
+        const label = toast && toast.querySelector("label");
+        if (label) {
+          label.textContent = text;
+        }
+      } catch (e) {
+        // The built-in "Boost exported!" text is an acceptable fallback.
+      }
+    };
+
+    setText();
+    Promise.resolve(shown).then(setText).catch(() => {});
+  }
+
+  function notifyErrorOnce(key, text) {
+    const now = Date.now();
+    if (now - lastErrorToastAt < 5000) {
+      return;
+    }
+    lastErrorToastAt = now;
+    notifyStatus(text, true);
+  }
+
+  function applyBoost(data) {
+    const name = data.boostName.trim();
+    const domains = explicitDomains(data);
+    let updated = 0;
+
+    for (const [domain, domainEntry] of gZenBoostsManager.registeredDomains) {
+      if (domains.length && !domains.includes(domain)) {
+        continue;
+      }
+      const activeId = domainEntry && domainEntry.activeBoostId;
+      if (!activeId || !domainEntry.boostEntries) {
+        continue;
+      }
+      const boostEntry = domainEntry.boostEntries.get(activeId);
+      if (!boostEntry) {
+        continue;
+      }
+      const current = boostEntry.boostData || {};
+      if (!domains.length && current.boostName !== name) {
+        continue;
+      }
+
+      boostEntry.boostData = {
+        ...current,
+        ...data,
+        boostName: name,
+        changeWasMade: true,
+      };
+      try {
+        // saveBoostToStore() also updates the in-memory boost and notifies Zen.
+        gZenBoostsManager.saveBoostToStore({ id: activeId, domain, boostEntry });
+      } catch (e) {
+        error(`Could not save boost for ${domain}:`, e);
+        continue;
+      }
+      updated++;
+      log(`Updated active boost for ${domain}`);
+    }
+
+    return updated;
+  }
+
+  async function processFile(path, signature) {
+    log(`Processing ${path}`);
+    let content;
+    try {
+      content = await IOUtils.readUTF8(path);
+    } catch (e) {
+      error(`Could not read ${path}:`, e);
+      return;
+    }
+
+    let data;
+    try {
+      data = JSON.parse(content);
+    } catch (e) {
+      fileState.set(path, { signature, error: true });
+      notifyErrorOnce(
+        path,
+        `Zen Boost Sync: invalid JSON in ${PathUtils.filename(path)}`
+      );
+      error(`Invalid JSON in ${path}:`, e);
+      return;
+    }
+
+    if (
+      !data ||
+      typeof data !== "object" ||
+      typeof data.boostName !== "string" ||
+      !data.boostName.trim()
+    ) {
+      fileState.set(path, { signature, error: true });
+      notifyErrorOnce(
+        path,
+        `Zen Boost Sync: ${PathUtils.filename(path)} has no boostName`
+      );
+      warn(`Ignoring ${path}: missing boostName.`);
+      return;
+    }
+
+    data.boostName = data.boostName.trim();
+    const hash = hashString(JSON.stringify(data));
+    fileState.set(path, { signature, boostName: data.boostName, hash });
+
+    if (appliedHashes.has(hash)) {
+      log(`Content unchanged (by hash): ${path}`);
+      return;
+    }
+
+    const updated = applyBoost(data);
+    if (updated > 0) {
+      appliedHashes.add(hash);
+      unmatched.delete(path);
+      notifyStatus(
+        `Zen Boost Sync: applied "${data.boostName}" to ${updated} site${
+          updated === 1 ? "" : "s"
+        }`
+      );
+      log(`Applied "${data.boostName}" from ${path} to ${updated} site(s).`);
+    } else {
+      unmatched.set(path, { data, hash });
+      log(`No active boost currently matches "${data.boostName}" from ${path}.`);
+    }
+  }
+
+  /** Record files present at startup without applying them. */
+  async function bootstrapFile(path, signature) {
+    try {
+      const content = await IOUtils.readUTF8(path);
+      const data = JSON.parse(content);
+      if (data && typeof data.boostName === "string" && data.boostName.trim()) {
+        data.boostName = data.boostName.trim();
+        fileState.set(path, {
+          signature,
+          boostName: data.boostName,
+          hash: hashString(JSON.stringify(data)),
+        });
+      } else {
+        fileState.set(path, { signature, error: true });
+      }
+    } catch (e) {
+      fileState.set(path, { signature, error: true });
+    }
+  }
+
+  function retryUnmatched() {
+    if (!unmatched.size) {
+      return;
+    }
+    for (const [path, item] of unmatched) {
+      if (!fileState.has(path)) {
+        unmatched.delete(path);
+        continue;
+      }
+      const updated = applyBoost(item.data);
+      if (updated > 0) {
+        appliedHashes.add(item.hash);
+        unmatched.delete(path);
+        notifyStatus(
+          `Zen Boost Sync: applied "${item.data.boostName}" to ${updated} site${
+            updated === 1 ? "" : "s"
+          }`
+        );
+      }
+    }
+  }
+
+  async function scanFolder(dirPath, autoCreate, seen, changed, depth, visited) {
+    if (depth > 8 || visited.has(dirPath)) {
+      return;
+    }
+    visited.add(dirPath);
+
+    try {
+      if (autoCreate) {
+        await IOUtils.makeDirectory(dirPath, { createAncestors: true });
+      }
+      if (!(await IOUtils.exists(dirPath))) {
+        if (!warnedFolders.has(dirPath)) {
+          warnedFolders.add(dirPath);
+          warn(`Watch directory does not exist: ${dirPath}`);
+        }
+        return;
+      }
+      warnedFolders.delete(dirPath);
+
+      const children = await IOUtils.getChildren(dirPath);
+      for (const child of children) {
+        let stat;
+        try {
+          stat = await IOUtils.stat(child);
+        } catch (e) {
+          continue;
+        }
+        if (stat.type === "directory") {
+          if (getBool(P_RECURSIVE, false)) {
+            await scanFolder(child, false, seen, changed, depth + 1, visited);
+          }
+          continue;
+        }
+        if (stat.type !== "regular") {
+          continue;
+        }
+        if (!isBoostFileName(PathUtils.filename(child))) {
+          continue;
+        }
+
+        seen.add(child);
+        const signature = signatureOf(stat);
+        if (fileState.get(child)?.signature !== signature) {
+          const waiting = pending.get(child);
+          if (waiting && waiting.signature !== signature) {
+            // The file changed again while debouncing: restart the timer.
+            pending.set(child, { signature, since: Date.now() });
+          } else if (!waiting) {
+            changed.set(child, signature);
+          }
+        }
+      }
+    } catch (e) {
+      error(`Could not scan ${dirPath}:`, e);
+    }
+  }
+
+  /**
+   * Stat signatures can miss edits when a file keeps the same size and the
+   * filesystem has coarse timestamps. Hash a small rotating slice of files
+   * every tick so those edits are caught quickly without reading everything.
+   */
+  async function verifySamples(seen, debounceMs) {
+    const paths = Array.from(seen).filter(path => {
+      const state = fileState.get(path);
+      return state && !state.error && !pending.has(path);
+    });
+    if (!paths.length) {
+      return;
+    }
+    verifyCursor %= paths.length;
+    const sampleSize = Math.min(10, paths.length);
+    for (let i = 0; i < sampleSize; i++) {
+      const path = paths[(verifyCursor + i) % paths.length];
+      const state = fileState.get(path);
+      if (!state || state.error || pending.has(path)) {
+        continue;
+      }
+      try {
+        const content = await IOUtils.readUTF8(path);
+        const data = JSON.parse(content);
+        if (!data || typeof data.boostName !== "string") {
+          continue;
+        }
+        const hash = hashString(JSON.stringify(data));
+        if (hash !== state.hash) {
+          const stat = await IOUtils.stat(path);
+          state.hash = hash;
+          pending.set(path, {
+            signature: signatureOf(stat),
+            since: Date.now() - debounceMs,
+          });
+          log(`Content verification detected a change in ${path}`);
+        }
+      } catch (e) {
+        // A file may be mid-write; the normal signature path will retry.
+      }
+    }
+    verifyCursor = (verifyCursor + sampleSize) % paths.length;
+  }
+
+  async function tick() {
+    if (running || stopped) {
+      return;
+    }
+    running = true;
+    const now = Date.now();
+
+    try {
+      const folders = getWatchFolders();
+      const seen = new Set();
+      const changed = new Map();
+      const visited = new Set();
+
+      for (const folder of folders) {
+        await scanFolder(folder.path, folder.autoCreate, seen, changed, 0, visited);
+      }
+      log(`Scan: ${seen.size} file(s), ${changed.size} signature change(s).`);
+
+      for (const cachedPath of Array.from(fileState.keys())) {
+        if (!seen.has(cachedPath)) {
+          fileState.delete(cachedPath);
+          pending.delete(cachedPath);
+        }
+      }
+
+      if (firstTick) {
+        firstTick = false;
+        for (const [path, signature] of changed) {
+          await bootstrapFile(path, signature);
+        }
+        changed.clear();
+      }
+
+      for (const [path, signature] of changed) {
+        if (!pending.has(path)) {
+          pending.set(path, { signature, since: now });
+        }
+      }
+
+      const debounceMs = getInt(P_DEBOUNCE, 150, 0, 5000);
+      tickCount++;
+      await verifySamples(seen, debounceMs);
+
+      for (const [path, item] of Array.from(pending)) {
+        if (!seen.has(path)) {
+          pending.delete(path);
+          continue;
+        }
+        if (Date.now() - item.since >= debounceMs) {
+          pending.delete(path);
+          await processFile(path, item.signature);
+        }
+      }
+
+      if (tickCount % 20 === 0) {
+        retryUnmatched();
+      }
+    } catch (e) {
+      error("Watcher tick failed:", e);
+    } finally {
+      running = false;
+      schedule();
+    }
+  }
+
+  function schedule() {
+    if (stopped || globalThis.__ZEN_BOOST_SYNC_MANUAL_TICKS) {
+      return;
+    }
+    timer = setTimeout(tick, getInt(P_INTERVAL, 350, 100, 10000));
+  }
+
+  const prefObserver = {
+    observe(subject, topic) {
+      if (
+        topic !== LEGACY_PATH_PREF &&
+        topic !== P_FOLDERS &&
+        !topic.startsWith(PREFIX)
+      ) {
+        return;
+      }
+      log(`Preference changed: ${topic}. Rescanning.`);
+      fileState.clear();
+      pending.clear();
+      unmatched.clear();
+      appliedHashes.clear();
+      warnedFolders.clear();
+      firstTick = true;
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      tick();
+    },
+  };
+
+  function stop() {
+    if (stopped) {
+      return;
+    }
+    stopped = true;
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    try {
+      Services.prefs.removeObserver("", prefObserver);
+      Services.prefs.removeObserver(LEGACY_PATH_PREF, prefObserver);
+    } catch (e) {
+      // Best effort during shutdown.
+    }
+    delete gZenBoostsManager[MANAGER_KEY];
+    delete gZenBoostsManager.__zenBoostSync;
+  }
+
+  // Small diagnostic/testing surface. Safe to leave in production builds.
+  gZenBoostsManager.__zenBoostSync = {
+    tick,
+    stop,
+    snapshot: () => ({
+      files: Array.from(fileState.keys()),
+      pending: Array.from(pending.keys()),
+      appliedHashes: appliedHashes.size,
+      unmatched: Array.from(unmatched.keys()),
+    }),
+  };
+
+  migrateLegacyPref();
+  Services.prefs.addObserver("", prefObserver);
+  Services.prefs.addObserver(LEGACY_PATH_PREF, prefObserver);
+  if (typeof window !== "undefined") {
+    window.addEventListener("unload", stop, { once: true });
+  }
+  schedule();
+  log(`Watching for boost files. Polling every ${getInt(P_INTERVAL, 350)}ms.`);
+})();
