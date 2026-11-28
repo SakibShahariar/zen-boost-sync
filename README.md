@@ -34,7 +34,7 @@ Only active Boosts are touched. A file with no matching site is kept and retried
 
 ### One Boost on every site
 
-Set **Apply this Boost to every site** in the Sine settings to the name of an existing Boost (off by default). Create the Boost first with Zen's built-in Boost editor — the [upstream README](https://github.com/UpayanChatterjee/zen-boost-hot-reload#usage) describes the normal apply/export flow. The mod snapshots that Boost's data and:
+Set **Apply this Boost to every site** in the Sine settings to the name of an existing Boost (off by default). Create the Boost first with Zen's built-in Boost editor: open a site, create/apply a Boost, give it a name, and optionally use **Export Boost** to save a JSON copy into a watched folder. The mod snapshots that Boost's data and:
 - copies it to any http(s) site you open — including tabs already open when Zen starts;
 - re-applies the new colors to every site using it when the source Boost changes (for example after your theme generator updates it);
 - skips sites that already have the same data, so navigation doesn't cause constant writes.
