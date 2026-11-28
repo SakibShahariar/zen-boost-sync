@@ -281,45 +281,117 @@
     notifyStatus(text, true);
   }
 
+  function buildBoostData(data, current) {
+    const name = data.boostName.trim();
+    const template =
+      typeof gZenBoostsManager.getEmptyBoostEntry === "function"
+        ? gZenBoostsManager.getEmptyBoostEntry().boostData
+        : {};
+    const result = {
+      ...template,
+      ...(current || {}),
+      ...data,
+      boostName: name,
+      changeWasMade: true,
+    };
+    delete result.domains;
+    delete result.domain;
+
+    // Match Zen's own field types without sanitizing locally-authored CSS.
+    for (const [key, sample] of Object.entries(template)) {
+      const value = result[key];
+      if (typeof sample === "number") {
+        const numeric = typeof value === "string" && value.trim() ? Number(value) : value;
+        result[key] = Number.isFinite(numeric) ? numeric : sample;
+      } else if (Array.isArray(sample)) {
+        result[key] = Array.isArray(value)
+          ? value.filter(item => typeof item === "string")
+          : sample;
+      } else if (typeof sample === "boolean") {
+        result[key] = typeof value === "boolean" ? value : sample;
+      }
+    }
+    return result;
+  }
+
+  function applyToDomain(domain, data, name, allowCreate) {
+    const domainEntry = gZenBoostsManager.registeredDomains.get(domain);
+    if (!domainEntry || !domainEntry.boostEntries) {
+      if (!allowCreate) {
+        return 0;
+      }
+      if (typeof gZenBoostsManager.createNewBoost !== "function") {
+        warn(`Cannot create a boost for ${domain}: unsupported Zen version.`);
+        return 0;
+      }
+    }
+
+    let targetId = domainEntry && domainEntry.activeBoostId;
+    let boostEntry = targetId && domainEntry.boostEntries.get(targetId);
+    if (!boostEntry || boostEntry.boostData?.boostName !== name) {
+      if (!allowCreate) {
+        return 0;
+      }
+      // Reuse an existing (inactive) boost with the same name if there is one.
+      if (domainEntry) {
+        for (const [id, entry] of domainEntry.boostEntries) {
+          if (entry.boostData?.boostName === name) {
+            targetId = id;
+            boostEntry = entry;
+            break;
+          }
+        }
+      }
+      if (!boostEntry) {
+        const created = gZenBoostsManager.createNewBoost(domain);
+        if (!created) {
+          return 0;
+        }
+        targetId = created.id;
+        boostEntry = created.boostEntry;
+      }
+    }
+
+    boostEntry.boostData = buildBoostData(data, boostEntry.boostData);
+    const boost = { id: targetId, domain, boostEntry };
+    try {
+      // saveBoostToStore() updates the in-memory boost and persists it.
+      gZenBoostsManager.saveBoostToStore(boost);
+      const currentEntry = gZenBoostsManager.registeredDomains.get(domain);
+      if (
+        currentEntry &&
+        currentEntry.activeBoostId !== targetId &&
+        typeof gZenBoostsManager.makeBoostActiveForDomain === "function"
+      ) {
+        // Activates the boost and pushes it to already-open pages.
+        gZenBoostsManager.makeBoostActiveForDomain(domain, targetId);
+      }
+    } catch (e) {
+      error(`Could not save boost for ${domain}:`, e);
+      return 0;
+    }
+    log(`Updated active boost for ${domain}`);
+    return 1;
+  }
+
   function applyBoost(data) {
     const name = data.boostName.trim();
     const domains = explicitDomains(data);
     let updated = 0;
 
-    for (const [domain, domainEntry] of gZenBoostsManager.registeredDomains) {
-      if (domains.length && !domains.includes(domain)) {
-        continue;
+    if (domains.length) {
+      // Explicit domains are authoritative: create/activate a boost for a new
+      // site instead of silently doing nothing until Zen is restarted.
+      for (const domain of domains) {
+        updated += applyToDomain(domain, data, name, true);
       }
-      const activeId = domainEntry && domainEntry.activeBoostId;
-      if (!activeId || !domainEntry.boostEntries) {
-        continue;
-      }
-      const boostEntry = domainEntry.boostEntries.get(activeId);
-      if (!boostEntry) {
-        continue;
-      }
-      const current = boostEntry.boostData || {};
-      if (!domains.length && current.boostName !== name) {
-        continue;
-      }
-
-      boostEntry.boostData = {
-        ...current,
-        ...data,
-        boostName: name,
-        changeWasMade: true,
-      };
-      try {
-        // saveBoostToStore() also updates the in-memory boost and notifies Zen.
-        gZenBoostsManager.saveBoostToStore({ id: activeId, domain, boostEntry });
-      } catch (e) {
-        error(`Could not save boost for ${domain}:`, e);
-        continue;
-      }
-      updated++;
-      log(`Updated active boost for ${domain}`);
+      return updated;
     }
 
+    // Name-only files keep the safe behavior: update existing active boosts.
+    for (const domain of gZenBoostsManager.registeredDomains.keys()) {
+      updated += applyToDomain(domain, data, name, false);
+    }
     return updated;
   }
 

@@ -100,6 +100,41 @@ const servicesObs = {
 const manager = {
   registeredDomains: new Map(),
   saves: [],
+  counter: 0,
+  getEmptyBoostEntry() {
+    return {
+      boostData: {
+        boostName: "My Boost",
+        brightness: 0.5,
+        saturation: 0.5,
+        contrast: 0.75,
+        sizeOverride: 1,
+        zapSelectors: [],
+        focusSelectors: [],
+        customCSS: "",
+        enableColorBoost: false,
+        changeWasMade: false,
+      },
+    };
+  },
+  createNewBoost(domain) {
+    const id = `${domain}-new-${++this.counter}`;
+    const boostEntry = this.getEmptyBoostEntry();
+    if (!this.registeredDomains.has(domain)) {
+      this.registeredDomains.set(domain, {
+        activeBoostId: null,
+        boostEntries: new Map(),
+      });
+    }
+    this.registeredDomains.get(domain).boostEntries.set(id, boostEntry);
+    return { id, domain, boostEntry };
+  },
+  makeBoostActiveForDomain(domain, id) {
+    const entry = this.registeredDomains.get(domain);
+    if (entry?.boostEntries.has(id)) {
+      entry.activeBoostId = id;
+    }
+  },
   saveBoostToStore(boost) {
     this.saves.push({
       domain: boost.domain,
@@ -268,6 +303,19 @@ try {
     IOUtils.readUTF8 = originalRead;
     assert.equal(manager.saves.length, 5);
     assert.equal(activeData("github.com").brightness, 0.42);
+  });
+
+  await check("explicit domains create and activate a boost for a new site", async () => {
+    await write("newsite.json", {
+      boostName: "New Site Boost",
+      domains: ["newsite.com"],
+      brightness: 0.33,
+    });
+    await tick();
+    assert.ok(manager.registeredDomains.has("newsite.com"));
+    assert.equal(activeData("newsite.com").boostName, "New Site Boost");
+    assert.equal(activeData("newsite.com").brightness, 0.33);
+    assert.equal(manager.saves.length, 6);
   });
 
   console.log(`\n${results.length} checks passed.`);

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.3 — new sites
+
+- A boost file with explicit `domains` now creates and activates a Boost for sites that don't have one yet, instead of doing nothing until Zen is restarted.
+- Existing inactive Boosts with the same name are reused and activated rather than duplicated.
+- Boost data is normalized with Zen's own field types (without sanitizing locally-authored CSS), so new Boosts behave like imported ones.
+- Added a harness test for creating and activating a Boost for a new site.
+
 ## 2.0.2 — startup sync
 
 - Watched files are now applied once when Zen finishes loading its Boosts (`zen-boosts-update`), so edits made while Zen was closed are picked up at launch.
