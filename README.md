@@ -4,6 +4,8 @@ A [Sine](https://github.com/CosmoCreeper/Sine) mod for [Zen Browser](https://zen
 
 This is an enhanced fork of [UpayanChatterjee/zen-boost-hot-reload](https://github.com/UpayanChatterjee/zen-boost-hot-reload).
 
+**New here?** Follow the [Setup Guide](SETUP.md) for a step-by-step walkthrough, including the global "Matugen" Boost setup.
+
 ---
 
 ## What it does
