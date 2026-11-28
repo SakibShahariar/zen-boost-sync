@@ -322,14 +322,14 @@ try {
   });
 
   await check("a named global boost is cloned onto any visited site", async () => {
-    prefs.set("extensions.zen-boost-sync.global-boost-name", "Matugen");
-    addDomain("matugen-source.com", "Matugen");
-    const template = activeData("matugen-source.com");
+    prefs.set("extensions.zen-boost-sync.global-boost-name", "Global Boost");
+    addDomain("template-source.com", "Global Boost");
+    const template = activeData("template-source.com");
     template.brightness = 0.77;
 
     manager.__zenBoostSync.applyGlobalToHost("every-site.com");
     assert.ok(manager.registeredDomains.has("every-site.com"));
-    assert.equal(activeData("every-site.com").boostName, "Matugen");
+    assert.equal(activeData("every-site.com").boostName, "Global Boost");
     assert.equal(activeData("every-site.com").brightness, 0.77);
     assert.equal(manager.saves.length, 7);
 

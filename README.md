@@ -4,7 +4,7 @@ A [Sine](https://github.com/CosmoCreeper/Sine) mod for [Zen Browser](https://zen
 
 This is an enhanced fork of [UpayanChatterjee/zen-boost-hot-reload](https://github.com/UpayanChatterjee/zen-boost-hot-reload).
 
-**New here?** Follow the [Setup Guide](SETUP.md) for a step-by-step walkthrough, including the global "Matugen" Boost setup.
+**New here?** Follow the [Setup Guide](SETUP.md) for a step-by-step walkthrough, including setting up a global Boost.
 
 ---
 
@@ -34,9 +34,9 @@ Only active Boosts are touched. A file with no matching site is kept and retried
 
 ### One Boost on every site
 
-Set **Apply this Boost to every site** in the Sine settings to the name of an existing Boost (default: `Matugen`). The mod snapshots that Boost's data and:
+Set **Apply this Boost to every site** in the Sine settings to the name of an existing Boost (off by default). The mod snapshots that Boost's data and:
 - copies it to any http(s) site you open — including tabs already open when Zen starts;
-- re-applies the new colors to every site using it when the source Boost changes (for example after matugen regenerates it);
+- re-applies the new colors to every site using it when the source Boost changes (for example after your theme generator updates it);
 - skips sites that already have the same data, so navigation doesn't cause constant writes.
 
 Leave the field empty to disable. Note that this overrides site-specific Boosts on the pages you visit; use per-site files only if that's what you want.

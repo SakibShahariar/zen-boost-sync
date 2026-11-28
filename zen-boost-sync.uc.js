@@ -238,7 +238,7 @@
   }
 
   function getGlobalName() {
-    return getString(P_GLOBAL_NAME, "Matugen").trim();
+    return getString(P_GLOBAL_NAME, "").trim();
   }
 
   function hostFromUri(uri) {
@@ -271,7 +271,7 @@
           if (hash !== globalTemplateHash) {
             globalTemplateHash = hash;
             globalTemplate = cloneBoostData(data);
-            // The source Boost changed (e.g. matugen regenerated it): push the
+            // The source Boost changed (e.g. your theme generator updated it): push the
             // new data to every site that is already using it.
             for (const host of globalApplied.keys()) {
               applyGlobalToHost(host, globalTemplate, true);

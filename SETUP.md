@@ -56,15 +56,15 @@ For a **brand-new site** with no Boost in Zen yet, add a `domains` list to the f
 
 The mod creates and activates a Boost for those hostnames immediately — no restart needed. You can also use a single `"domain": "newsite.com"` instead of the array.
 
-### Mode B — one Boost on every site (e.g. Matugen)
+### Mode B — one Boost on every site
 
 Use this when you generate colors elsewhere and want them applied everywhere.
 
-1. Create a Boost in Zen named **`Matugen`** (or pick another name — it must already exist somewhere in Zen).
-2. Go to **Settings → Sine Mods → Zen Boost Sync** and set **Apply this Boost to every site** to that name. `Matugen` is the default.
+1. Create a Boost in Zen with a name you choose, for example `Global`. It must already exist somewhere in Zen — the mod uses it as the template.
+2. Go to **Settings → Sine Mods → Zen Boost Sync** and set **Apply this Boost to every site** to that exact name. Leave it empty to disable global mode.
 3. That Boost's colors are now copied to every http(s) site you open. Tabs that were already open when Zen started are covered too.
 4. To change the colors everywhere:
-   - regenerate/overwrite the source Boost (for example by saving a watched file whose `boostName` is `Matugen`), or
+   - regenerate/overwrite the source Boost (for example by saving a watched file whose `boostName` matches that name), or
    - edit the Boost in Zen's UI — the next navigation refreshes all sites with the new data.
 5. To turn global mode off, clear the setting.
 

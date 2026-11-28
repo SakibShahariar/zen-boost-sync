@@ -63,8 +63,8 @@
     "type": "string",
     "property": "extensions.zen-boost-sync.global-boost-name",
     "label": "Apply this Boost to every site",
-    "description": "Name of an existing Boost, e.g. Matugen. Its colors are copied to every site you visit, and updated when that Boost changes. Leave empty to disable.",
-    "defaultValue": "Matugen"
+    "description": "Name of an existing Boost. Its colors are copied to every site you visit, and updated when that Boost changes. Leave empty to disable.",
+    "defaultValue": ""
   },
   {
     "type": "checkbox",

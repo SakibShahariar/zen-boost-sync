@@ -1,8 +1,13 @@
 # Changelog
 
+## 2.3.1 — generic global boost setting
+
+- The **Apply this Boost to every site** setting is now empty by default — set it to the name of any existing Boost you want to use globally.
+- Removed the hardcoded personal Boost-name default and made the docs generic.
+
 ## 2.3.0 — global boost
 
-- New setting **Apply this Boost to every site** (default `Matugen`). An existing Boost with that name is cloned onto every http(s) site you visit, including tabs already open at startup.
+- New setting **Apply this Boost to every site**. Set it to the name of an existing Boost; that Boost's data is cloned onto every http(s) site you visit, including tabs already open at startup. Empty by default.
 - When the source Boost changes, the new data is pushed to every site using it; repeated visits with identical data do not write anything.
 - Clear the setting to disable global mode.
 
