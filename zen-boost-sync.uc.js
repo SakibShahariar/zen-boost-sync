@@ -220,7 +220,10 @@
       return "";
     }
     domain = domain.split("/")[0].split(":")[0];
-    if (!domain.includes(".") || !/^[a-z0-9.-]+$/.test(domain)) {
+    // Single-label hosts (localhost, intranet names) are valid targets:
+    // each label just has to be a legal hostname label.
+    const label = "[a-z0-9](?:[a-z0-9-]*[a-z0-9])?";
+    if (!new RegExp(`^${label}(?:\\.${label})*$`).test(domain)) {
       return "";
     }
     return domain;
@@ -236,6 +239,8 @@
       const domain = normalizeDomain(value);
       if (domain && !result.includes(domain)) {
         result.push(domain);
+      } else if (!domain && typeof value === "string" && value.trim()) {
+        warn(`Ignoring invalid domain "${value}" in a boost file.`);
       }
     }
     return result;

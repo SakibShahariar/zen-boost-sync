@@ -374,6 +374,20 @@ try {
     assert.equal(manager.saves.length, before);
   });
 
+  await check("explicit domains accept a single-label host (localhost)", async () => {
+    const before = manager.saves.length;
+    await write("local.json", {
+      boostName: "Local Dev Boost",
+      domains: ["localhost"],
+      brightness: 0.66,
+    });
+    await tick();
+    assert.ok(manager.registeredDomains.has("localhost"));
+    assert.equal(activeData("localhost").boostName, "Local Dev Boost");
+    assert.equal(activeData("localhost").brightness, 0.66);
+    assert.equal(manager.saves.length, before + 1);
+  });
+
   await check("reordering keys in a file does not trigger a re-apply", async () => {
     const before = manager.saves.length;
     // Same content as the current github.json, keys in the other order.
