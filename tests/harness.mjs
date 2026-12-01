@@ -338,6 +338,26 @@ try {
     assert.equal(manager.saves.length, 7);
   });
 
+  await check("reverting a file to a previously applied value re-applies it", async () => {
+    const before = manager.saves.length;
+    await write("github.json", { boostName: "GitHub Dark", brightness: 0.9 });
+    await tick();
+    assert.equal(manager.saves.length, before + 1);
+    assert.equal(activeData("github.com").brightness, 0.9);
+
+    await write("github.json", { boostName: "GitHub Dark", brightness: 0.42 });
+    await tick();
+    assert.equal(manager.saves.length, before + 2);
+    assert.equal(activeData("github.com").brightness, 0.42);
+
+    // Back to the first value: this hash was already applied once, but the
+    // boost's current state (0.42) differs, so it must be saved again.
+    await write("github.json", { boostName: "GitHub Dark", brightness: 0.9 });
+    await tick();
+    assert.equal(manager.saves.length, before + 3);
+    assert.equal(activeData("github.com").brightness, 0.9);
+  });
+
   console.log(`\n${results.length} checks passed.`);
 } finally {
   manager.__zenBoostSync.stop();

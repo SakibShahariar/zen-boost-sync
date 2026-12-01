@@ -44,7 +44,11 @@
 
   const fileState = new Map(); // path -> { signature, boostName, hash, error }
   const pending = new Map(); // path -> { signature, since }
-  const appliedHashes = new Set(); // hashes already applied at least once
+  // Distinct hashes saved at least once, kept for diagnostics only. Dedup is
+  // NOT based on this set: a hash applied earlier may no longer match what
+  // Zen currently holds (the file may have changed and changed back), so
+  // applyToDomain() compares against each target's current data instead.
+  const appliedHashes = new Set();
   const unmatched = new Map(); // path -> { data, hash } waiting for a domain
   const warnedFolders = new Set();
   const createdFolders = new Set();
@@ -291,10 +295,21 @@
       return false;
     }
     if (!force && globalApplied.get(host) === globalTemplateHash) {
-      return false;
+      // Fast path only when the host's current data still matches the
+      // template; if it diverged (edited in Zen, or a file reverted), fall
+      // through and let applyToDomain compare against the current state.
+      const entry = gZenBoostsManager.registeredDomains.get(host);
+      const active = entry?.boostEntries?.get(entry.activeBoostId);
+      if (
+        active?.boostData &&
+        boostDataHash(buildBoostData(template, active.boostData)) ===
+          boostDataHash(active.boostData)
+      ) {
+        return false;
+      }
     }
     const applied = applyToDomain(host, template, template.boostName, true);
-    if (applied > 0) {
+    if (applied >= 0) {
       globalApplied.set(host, globalTemplateHash);
     }
     return applied > 0;
@@ -393,23 +408,31 @@
     return result;
   }
 
+  function boostDataHash(data) {
+    return hashString(JSON.stringify(data));
+  }
+
+  // Returns 1 when the boost was saved, 0 when the target already holds
+  // exactly this data, -1 when saving failed, and -2 when there is no
+  // target for this domain.
   function applyToDomain(domain, data, name, allowCreate) {
     const domainEntry = gZenBoostsManager.registeredDomains.get(domain);
     if (!domainEntry || !domainEntry.boostEntries) {
       if (!allowCreate) {
-        return 0;
+        return -2;
       }
       if (typeof gZenBoostsManager.createNewBoost !== "function") {
         warn(`Cannot create a boost for ${domain}: unsupported Zen version.`);
-        return 0;
+        return -1;
       }
     }
 
     let targetId = domainEntry && domainEntry.activeBoostId;
     let boostEntry = targetId && domainEntry.boostEntries.get(targetId);
+    let created = false;
     if (!boostEntry || boostEntry.boostData?.boostName !== name) {
       if (!allowCreate) {
-        return 0;
+        return -2;
       }
       // Reuse an existing (inactive) boost with the same name if there is one.
       if (domainEntry) {
@@ -422,16 +445,30 @@
         }
       }
       if (!boostEntry) {
-        const created = gZenBoostsManager.createNewBoost(domain);
-        if (!created) {
-          return 0;
+        const newBoost = gZenBoostsManager.createNewBoost(domain);
+        if (!newBoost) {
+          return -1;
         }
-        targetId = created.id;
-        boostEntry = created.boostEntry;
+        targetId = newBoost.id;
+        boostEntry = newBoost.boostEntry;
+        created = true;
       }
     }
 
-    boostEntry.boostData = buildBoostData(data, boostEntry.boostData);
+    const newData = buildBoostData(data, boostEntry.boostData);
+    if (
+      !created &&
+      domainEntry.activeBoostId === targetId &&
+      boostEntry.boostData &&
+      boostDataHash(newData) === boostDataHash(boostEntry.boostData)
+    ) {
+      // The active boost already holds exactly this data. This is the only
+      // dedup check: it compares against the target's *current* state, so
+      // reverting a file to an earlier value still re-applies when the
+      // current state has moved on in between.
+      return 0;
+    }
+    boostEntry.boostData = newData;
     const boost = { id: targetId, domain, boostEntry };
     try {
       // saveBoostToStore() updates the in-memory boost and persists it.
@@ -447,31 +484,44 @@
       }
     } catch (e) {
       error(`Could not save boost for ${domain}:`, e);
-      return 0;
+      return -1;
     }
     log(`Updated active boost for ${domain}`);
     return 1;
   }
 
+  // Applies data to every matching target. Returns { updated, matched,
+  // failed }: saves performed, targets that already held this data, and
+  // targets whose save failed.
   function applyBoost(data) {
     const name = data.boostName.trim();
     const domains = explicitDomains(data);
-    let updated = 0;
+    const result = { updated: 0, matched: 0, failed: 0 };
+    const tally = outcome => {
+      if (outcome > 0) {
+        result.updated++;
+      } else if (outcome === 0) {
+        result.matched++;
+      } else if (outcome === -1) {
+        result.failed++;
+      }
+      // -2 (no target for that domain) is not counted.
+    };
 
     if (domains.length) {
       // Explicit domains are authoritative: create/activate a boost for a new
       // site instead of silently doing nothing until Zen is restarted.
       for (const domain of domains) {
-        updated += applyToDomain(domain, data, name, true);
+        tally(applyToDomain(domain, data, name, true));
       }
-      return updated;
+      return result;
     }
 
     // Name-only files keep the safe behavior: update existing active boosts.
     for (const domain of gZenBoostsManager.registeredDomains.keys()) {
-      updated += applyToDomain(domain, data, name, false);
+      tally(applyToDomain(domain, data, name, false));
     }
-    return updated;
+    return result;
   }
 
   async function processFile(path, signature) {
@@ -516,12 +566,9 @@
     const hash = hashString(JSON.stringify(data));
     fileState.set(path, { signature, boostName: data.boostName, hash });
 
-    if (appliedHashes.has(hash)) {
-      log(`Content unchanged (by hash): ${path}`);
-      return;
-    }
-
-    const updated = applyBoost(data);
+    // No ever-applied-hash shortcut here: whether this content needs saving
+    // depends on what the targets currently hold, which applyBoost checks.
+    const { updated, matched } = applyBoost(data);
     if (updated > 0) {
       appliedHashes.add(hash);
       unmatched.delete(path);
@@ -535,6 +582,9 @@
         // The global Boost's data changed: refresh the template and reapply it.
         applyGlobalToOpenTabs();
       }
+    } else if (matched > 0) {
+      unmatched.delete(path);
+      log(`Boosts already hold this content: ${path}`);
     } else {
       unmatched.set(path, { data, hash });
       log(`No active boost currently matches "${data.boostName}" from ${path}.`);
@@ -610,7 +660,7 @@
 
       for (const path of seen) {
         const state = fileState.get(path);
-        if (!state || state.error || !state.hash || appliedHashes.has(state.hash)) {
+        if (!state || state.error || !state.hash) {
           continue;
         }
         try {
@@ -619,11 +669,13 @@
             continue;
           }
           data.boostName = data.boostName.trim();
-          const count = applyBoost(data);
-          if (count > 0) {
+          const { updated, matched } = applyBoost(data);
+          if (updated > 0) {
             appliedHashes.add(state.hash);
             unmatched.delete(path);
             appliedFiles++;
+          } else if (matched > 0) {
+            unmatched.delete(path);
           } else {
             unmatched.set(path, { data, hash: state.hash });
           }
@@ -656,7 +708,7 @@
         unmatched.delete(path);
         continue;
       }
-      const updated = applyBoost(item.data);
+      const { updated, matched } = applyBoost(item.data);
       if (updated > 0) {
         appliedHashes.add(item.hash);
         unmatched.delete(path);
@@ -665,6 +717,8 @@
             updated === 1 ? "" : "s"
           }`
         );
+      } else if (matched > 0) {
+        unmatched.delete(path);
       }
     }
   }
