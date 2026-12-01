@@ -267,9 +267,13 @@
       globalTemplateHash = "";
       return null;
     }
+    let anyBoosts = false;
     for (const domainEntry of gZenBoostsManager.registeredDomains.values()) {
       for (const boostEntry of domainEntry.boostEntries?.values() || []) {
         const data = boostEntry.boostData;
+        if (data) {
+          anyBoosts = true;
+        }
         if (data && data.boostName === name) {
           const hash = boostDataHash(data);
           if (hash !== globalTemplateHash) {
@@ -286,6 +290,21 @@
           return globalTemplate;
         }
       }
+    }
+    if (anyBoosts) {
+      // Zen has Boosts loaded, but none with the configured name: the source
+      // was deleted or renamed. Drop the cached template instead of cloning
+      // a Boost that no longer exists for the rest of the session. (When no
+      // Boosts are registered at all, Zen may still be loading, so the
+      // cache is kept for that race.)
+      if (globalTemplate) {
+        log(
+          `Global boost "${name}" no longer exists; dropping the cached template.`
+        );
+      }
+      globalTemplate = null;
+      globalTemplateHash = "";
+      globalApplied.clear();
     }
     return globalTemplate;
   }

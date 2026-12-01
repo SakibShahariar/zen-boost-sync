@@ -358,6 +358,22 @@ try {
     assert.equal(activeData("github.com").brightness, 0.9);
   });
 
+  await check("deleting the global source boost stops it being cloned", async () => {
+    const before = manager.saves.length;
+    // Remove every boost with the global name, from every domain (the
+    // template source and the clones made from it).
+    for (const entry of manager.registeredDomains.values()) {
+      for (const [id, boostEntry] of Array.from(entry.boostEntries)) {
+        if (boostEntry.boostData?.boostName === "Global Boost") {
+          entry.boostEntries.delete(id);
+        }
+      }
+    }
+    manager.__zenBoostSync.applyGlobalToHost("brand-new-site.com");
+    assert.equal(manager.registeredDomains.has("brand-new-site.com"), false);
+    assert.equal(manager.saves.length, before);
+  });
+
   await check("reordering keys in a file does not trigger a re-apply", async () => {
     const before = manager.saves.length;
     // Same content as the current github.json, keys in the other order.
