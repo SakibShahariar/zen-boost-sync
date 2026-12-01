@@ -271,7 +271,7 @@
       for (const boostEntry of domainEntry.boostEntries?.values() || []) {
         const data = boostEntry.boostData;
         if (data && data.boostName === name) {
-          const hash = hashString(JSON.stringify(data));
+          const hash = boostDataHash(data);
           if (hash !== globalTemplateHash) {
             globalTemplateHash = hash;
             globalTemplate = cloneBoostData(data);
@@ -408,8 +408,25 @@
     return result;
   }
 
+  // JSON.stringify with object keys sorted recursively, so two Boost
+  // payloads with identical content but different key order hash the same —
+  // as the README promises ("formatting only (whitespace/key order) does
+  // not trigger a re-apply"). Array order stays significant.
+  function canonicalStringify(value) {
+    if (Array.isArray(value)) {
+      return `[${value.map(canonicalStringify).join(",")}]`;
+    }
+    if (value && typeof value === "object") {
+      const keys = Object.keys(value).sort();
+      return `{${keys
+        .map(key => `${JSON.stringify(key)}:${canonicalStringify(value[key])}`)
+        .join(",")}}`;
+    }
+    return JSON.stringify(value) ?? "null";
+  }
+
   function boostDataHash(data) {
-    return hashString(JSON.stringify(data));
+    return hashString(canonicalStringify(data));
   }
 
   // Returns 1 when the boost was saved, 0 when the target already holds
@@ -563,7 +580,7 @@
     }
 
     data.boostName = data.boostName.trim();
-    const hash = hashString(JSON.stringify(data));
+    const hash = boostDataHash(data);
     fileState.set(path, { signature, boostName: data.boostName, hash });
 
     // No ever-applied-hash shortcut here: whether this content needs saving
@@ -601,7 +618,7 @@
         fileState.set(path, {
           signature,
           boostName: data.boostName,
-          hash: hashString(JSON.stringify(data)),
+          hash: boostDataHash(data),
         });
       } else {
         fileState.set(path, { signature, error: true });
@@ -803,7 +820,7 @@
         if (!data || typeof data.boostName !== "string") {
           continue;
         }
-        const hash = hashString(JSON.stringify(data));
+        const hash = boostDataHash(data);
         if (hash !== state.hash) {
           const stat = await IOUtils.stat(path);
           state.hash = hash;

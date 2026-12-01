@@ -358,6 +358,20 @@ try {
     assert.equal(activeData("github.com").brightness, 0.9);
   });
 
+  await check("reordering keys in a file does not trigger a re-apply", async () => {
+    const before = manager.saves.length;
+    // Same content as the current github.json, keys in the other order.
+    await IOUtils.writeUTF8(
+      file("github.json"),
+      '{"brightness":0.9,"boostName":"GitHub Dark"}'
+    );
+    const target = file("github.json");
+    await fs.utimes(target, new Date(), new Date(Date.now() + 5000));
+    await tick();
+    assert.equal(manager.saves.length, before);
+    assert.equal(activeData("github.com").brightness, 0.9);
+  });
+
   console.log(`\n${results.length} checks passed.`);
 } finally {
   manager.__zenBoostSync.stop();
