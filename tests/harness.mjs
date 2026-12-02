@@ -402,6 +402,15 @@ try {
     assert.equal(activeData("github.com").brightness, 0.9);
   });
 
+  await check("a file with an uppercase .JSON extension is watched", async () => {
+    const before = manager.saves.length;
+    await write("upper.JSON", { boostName: "GitHub Dark", brightness: 0.55 });
+    await tick();
+    assert.equal(manager.saves.length, before + 1);
+    assert.equal(activeData("github.com").brightness, 0.55);
+  });
+
+
   console.log(`\n${results.length} checks passed.`);
 } finally {
   manager.__zenBoostSync.stop();

@@ -188,7 +188,7 @@
     if (name.endsWith("~")) {
       return false;
     }
-    return name.endsWith(".json") || !name.includes(".");
+    return name.toLowerCase().endsWith(".json") || !name.includes(".");
   }
 
   function signatureOf(stat) {
