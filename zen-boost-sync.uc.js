@@ -63,7 +63,7 @@
   let firstTick = true;
   let startupSyncPending = true;
   let startupSyncRunning = false;
-  let lastErrorToastAt = 0;
+  const errorToastAtByKey = new Map(); // key -> last error toast time (ms)
   let stopped = false;
 
   function log(...args) {
@@ -392,10 +392,16 @@
 
   function notifyErrorOnce(key, text) {
     const now = Date.now();
-    if (now - lastErrorToastAt < 5000) {
+    // Prune stale entries so the per-key map stays bounded.
+    for (const [storedKey, at] of errorToastAtByKey) {
+      if (now - at >= 5000) {
+        errorToastAtByKey.delete(storedKey);
+      }
+    }
+    if (now - (errorToastAtByKey.get(key) ?? 0) < 5000) {
       return;
     }
-    lastErrorToastAt = now;
+    errorToastAtByKey.set(key, now);
     notifyStatus(text, true);
   }
 

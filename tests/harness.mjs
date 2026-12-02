@@ -411,6 +411,28 @@ try {
   });
 
 
+  await check("error toasts are throttled per file, not globally", async () => {
+    prefs.set("extensions.zen-boost-sync.notify-errors", true);
+    await IOUtils.writeUTF8(file("broken1.json"), "{ not json");
+    await IOUtils.writeUTF8(file("broken2.json"), "{ not json");
+    const before = toasts.length;
+    await tick();
+    // Two distinct files erroring together must each get a toast (the
+    // harness fake reuses one toast id, so the second call's text lands on
+    // the first toast's label — count calls, and check the text arrived).
+    assert.equal(toasts.length, before + 2);
+    assert.ok(
+      toasts.some(t => t.label.textContent?.includes("invalid JSON in broken2.json")),
+      "expected a toast naming broken2.json"
+    );
+    // The same file erroring again within the window stays throttled.
+    const target = file("broken1.json");
+    await fs.utimes(target, new Date(), new Date(Date.now() + 5000));
+    await tick();
+    assert.equal(toasts.length, before + 2);
+    prefs.set("extensions.zen-boost-sync.notify-errors", false);
+  });
+
   console.log(`\n${results.length} checks passed.`);
 } finally {
   manager.__zenBoostSync.stop();
