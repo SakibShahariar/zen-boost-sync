@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.2 — QA fixes
+
+- Fix reverting a Boost file to a previously applied value being silently ignored (#1): dedup now compares against each target's current data.
+- Content hashes are now key-order insensitive (#3).
+- A deleted global source Boost no longer keeps being cloned from the stale cached template (#2).
+- Explicit `domains` now accept single-label hosts such as `localhost` (#4); invalid domains are warned about instead of silently dropped.
+- Boost files with an uppercase `.JSON` extension are watched (#5).
+- Error toasts are throttled per file instead of globally (#6).
+
 ## 2.3.1 — generic global boost setting
 
 - The **Apply this Boost to every site** setting is now empty by default — set it to the name of any existing Boost you want to use globally.
