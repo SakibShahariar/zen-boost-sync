@@ -466,6 +466,7 @@ try {
 
   await check("valid explicit domains still work when another entry is invalid", async () => {
     const before = manager.saves.length;
+    const githubBrightness = activeData("github.com").brightness;
     await write("mixed-targets.json", {
       boostName: "Local Dev Boost",
       domains: ["localhost", "bad host"],
@@ -474,7 +475,7 @@ try {
     await tick();
     assert.equal(manager.saves.length, before + 1);
     assert.equal(activeData("localhost").brightness, 0.44);
-    assert.equal(activeData("github.com").brightness, 0.9);
+    assert.equal(activeData("github.com").brightness, githubBrightness);
   });
 
   await check("correcting invalid JSON is detected even with unchanged size and mtime", async () => {
