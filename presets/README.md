@@ -1,6 +1,6 @@
 # Zen Boost presets
 
-The gallery contains **10 popular theme styles** and **20 individual color presets**. They are bundled in the Sine mod and appear in the native Zen Boost editor under two sections: **Popular themes** and **Colors**.
+The Sine mod settings expose **10 popular theme styles** and **20 individual color presets** under **Global theme**. Selecting one applies it across websites, including currently open tabs and sites opened later.
 
 ## Popular themes
 
@@ -46,7 +46,7 @@ The gallery contains **10 popular theme styles** and **20 individual color prese
 
 These are **Zen Boost color-style interpretations**, not complete theme ports. Zen's native Boost color controls expose a hue direction, two picker positions, brightness, saturation and contrast; they do not provide a complete palette or a CSS theme engine. Each preset therefore translates the recognizable color direction and overall tone into those native controls. It does not install the upstream theme's full set of colors, CSS variables, fonts or UI styling.
 
-Applying a preset changes only color-related Boost fields. It preserves the current Boost name, custom CSS, fonts, text case, size and selectors. All presets are fixed-color styles; automatic theme switching and smart invert remain off.
+Applying a global preset changes only color-related Boost fields. It preserves each site's existing custom CSS, fonts, text case, size and selectors. All presets are fixed-color styles; automatic theme switching and smart invert remain off.
 
 ## Use a preset as a file
 

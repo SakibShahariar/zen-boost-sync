@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 2.6.0 — global preset settings
+
+- Move all 30 presets into Zen Boost Sync's Sine settings as a Global theme selector.
+- Apply a selected preset to existing tabs and automatically to every newly visited website without requiring a manually-created source Boost.
+- Preserve each site's existing CSS, typography, size and selectors while changing only color controls.
+- Remove the misplaced native Boost editor gallery.
+
 ## 2.5.0 — popular theme styles
 
 - Add 10 popular theme-inspired styles: Catppuccin Mocha, Tokyo Night, Nord, Dracula, Gruvbox Dark, Rosé Pine, Solarized Dark, One Dark, Kanagawa and Everforest.

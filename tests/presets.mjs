@@ -18,11 +18,11 @@ for (const group of groups) {
     data: JSON.parse(await fs.readFile(path.join(group.dir, file), "utf8"))
   });
 }
-const script = await fs.readFile(path.join(base, "zen-boost-presets.uc.js"), "utf8");
-const match = script.match(/const PRESETS = (\[[\s\S]*?\]);/);
-assert.ok(match, "built-in preset data must be a JSON array");
+const script = await fs.readFile(path.join(base, "zen-boost-sync.uc.js"), "utf8");
+const match = script.match(/const GLOBAL_PRESETS = (\[[\s\S]*?\]);/);
+assert.ok(match, "global preset data must be a JSON array");
 const bundled = JSON.parse(match[1]);
-assert.equal(bundled.length, sourcePresets.length, "bundled gallery must contain every source preset");
+assert.equal(bundled.length, sourcePresets.length, "bundled global presets must contain every source preset");
 const fields = [
   "boostName", "dotAngleDeg", "dotPos", "dotDistance",
   "secondaryDotAngleDegDelta", "secondaryDotPos",
@@ -38,7 +38,7 @@ for (const { collection, file, data } of sourcePresets) {
   const expected = Object.fromEntries(fields.map(key => [key, data[key]]));
   const embedded = bundled.find(item => item.boostName === data.boostName);
   assert.ok(embedded, file + ": preset missing from bundled gallery");
-  assert.equal(embedded.collection, collection, file + ": correct gallery section");
+  assert.equal(embedded.collection, collection, file + ": correct global preset section");
   assert.match(embedded.swatch, /^#[0-9a-f]{6}$/i, file + ": valid swatch");
   assert.deepEqual(Object.fromEntries(fields.map(key => [key, embedded[key]])), expected,
     file + ": bundled color values must match source JSON");
@@ -66,5 +66,17 @@ for (const name of ["Catppuccin Mocha", "Tokyo Night", "Nord", "Dracula", "Gruvb
   assert.ok(names.has(name), `popular theme ${name} is present`);
 }
 assert.deepEqual(bundled.map(item => item.boostName).sort(), [...names].sort(),
-  "gallery must contain exactly the source preset names");
-console.log(`Validated ${sourcePresets.length} source presets across popular themes and colors, plus bundled gallery parity.`);
+  "global preset data must contain exactly the source preset names");
+console.log(`Validated ${sourcePresets.length} source presets across popular themes and colors, plus global preset parity.`);
+
+const settings = JSON.parse(await fs.readFile(path.join(base, "preferences.json"), "utf8"));
+const globalPresetSetting = settings.find(item => item.property === "extensions.zen-boost-sync.global-preset");
+assert.ok(globalPresetSetting, "global preset selector must be exposed in Sine mod settings");
+assert.equal(globalPresetSetting.defaultValue, "", "global preset selector defaults to Off");
+assert.deepEqual(globalPresetSetting.options.filter(item => item.value).map(item => item.value).sort(), [...names].sort(),
+  "Sine settings must expose every built-in theme and color");
+assert.ok(globalPresetSetting.options.some(item => item.label === "Off" && item.value === ""), "selector must provide Off");
+assert.match(script, /P_GLOBAL_PRESET/);
+assert.match(script, /applyGlobalToOpenTabs\(\)/);
+assert.match(script, /Zen Boost Sync · /);
+assert.ok(!script.includes("Zen:BoostEditor"), "presets must not be injected into the native Boost editor");

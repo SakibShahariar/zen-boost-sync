@@ -36,9 +36,18 @@
     "value": "num",
     "defaultValue": 500,
     "options": [
-      { "label": "Fast (150 ms)", "value": 150 },
-      { "label": "Balanced (500 ms)", "value": 500 },
-      { "label": "Relaxed (1000 ms)", "value": 1000 }
+      {
+        "label": "Fast (150 ms)",
+        "value": 150
+      },
+      {
+        "label": "Balanced (500 ms)",
+        "value": 500
+      },
+      {
+        "label": "Relaxed (1000 ms)",
+        "value": 1000
+      }
     ]
   },
   {
@@ -49,9 +58,18 @@
     "value": "num",
     "defaultValue": 150,
     "options": [
-      { "label": "Immediate (0 ms)", "value": 0 },
-      { "label": "Normal (150 ms)", "value": 150 },
-      { "label": "Patient (400 ms)", "value": 400 }
+      {
+        "label": "Immediate (0 ms)",
+        "value": 0
+      },
+      {
+        "label": "Normal (150 ms)",
+        "value": 150
+      },
+      {
+        "label": "Patient (400 ms)",
+        "value": 400
+      }
     ]
   },
   {
@@ -60,10 +78,143 @@
     "margin": "18px 0 10px 0"
   },
   {
+    "type": "dropdown",
+    "property": "extensions.zen-boost-sync.global-preset",
+    "label": "Global theme",
+    "description": "Apply one theme or color to every website. This takes priority over the named global Boost below. Choose Off to use the named Boost setting instead.",
+    "defaultValue": "",
+    "options": [
+      {
+        "label": "Off",
+        "value": ""
+      },
+      {
+        "label": "Theme · Catppuccin Mocha",
+        "value": "Catppuccin Mocha"
+      },
+      {
+        "label": "Theme · Dracula",
+        "value": "Dracula"
+      },
+      {
+        "label": "Theme · Everforest",
+        "value": "Everforest"
+      },
+      {
+        "label": "Theme · Gruvbox Dark",
+        "value": "Gruvbox Dark"
+      },
+      {
+        "label": "Theme · Kanagawa",
+        "value": "Kanagawa"
+      },
+      {
+        "label": "Theme · Nord",
+        "value": "Nord"
+      },
+      {
+        "label": "Theme · One Dark",
+        "value": "One Dark"
+      },
+      {
+        "label": "Theme · Rosé Pine",
+        "value": "Rosé Pine"
+      },
+      {
+        "label": "Theme · Solarized Dark",
+        "value": "Solarized Dark"
+      },
+      {
+        "label": "Theme · Tokyo Night",
+        "value": "Tokyo Night"
+      },
+      {
+        "label": "Color · Amethyst",
+        "value": "Amethyst"
+      },
+      {
+        "label": "Color · Blossom",
+        "value": "Blossom"
+      },
+      {
+        "label": "Color · Citrus",
+        "value": "Citrus"
+      },
+      {
+        "label": "Color · Coral",
+        "value": "Coral"
+      },
+      {
+        "label": "Color · Crimson",
+        "value": "Crimson"
+      },
+      {
+        "label": "Color · Dune",
+        "value": "Dune"
+      },
+      {
+        "label": "Color · Ember",
+        "value": "Ember"
+      },
+      {
+        "label": "Color · Forest",
+        "value": "Forest"
+      },
+      {
+        "label": "Color · Fuchsia",
+        "value": "Fuchsia"
+      },
+      {
+        "label": "Color · Glacier",
+        "value": "Glacier"
+      },
+      {
+        "label": "Color · Graphite",
+        "value": "Graphite"
+      },
+      {
+        "label": "Color · Lagoon",
+        "value": "Lagoon"
+      },
+      {
+        "label": "Color · Mocha",
+        "value": "Mocha"
+      },
+      {
+        "label": "Color · Obsidian",
+        "value": "Obsidian"
+      },
+      {
+        "label": "Color · Ocean",
+        "value": "Ocean"
+      },
+      {
+        "label": "Color · Porcelain",
+        "value": "Porcelain"
+      },
+      {
+        "label": "Color · Rosé",
+        "value": "Rosé"
+      },
+      {
+        "label": "Color · Solar",
+        "value": "Solar"
+      },
+      {
+        "label": "Color · Spearmint",
+        "value": "Spearmint"
+      },
+      {
+        "label": "Color · Twilight",
+        "value": "Twilight"
+      }
+    ]
+  },
+  {
     "type": "string",
     "property": "extensions.zen-boost-sync.global-boost-name",
     "label": "Apply this Boost to every site",
-    "description": "Name of an existing Boost. Its colors are copied to every site you visit, and updated when that Boost changes. Leave empty to disable.",
+    "description": "Optional existing Boost used globally when Global theme is Off. A selected global theme takes priority. Leave empty to disable named-Boost mode.",
     "defaultValue": ""
   },
   {

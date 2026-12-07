@@ -36,7 +36,17 @@
   const P_ERROR_TOASTS = PREFIX + "notify-errors";
   const P_DEBUG = PREFIX + "debug-logging";
   const P_GLOBAL_NAME = PREFIX + "global-boost-name";
+  const P_GLOBAL_PRESET = PREFIX + "global-preset";
   const P_GLOBAL_SOURCE = PREFIX + "global-boost-source";
+
+  // Source-validated built-in theme and color presets.
+  const GLOBAL_PRESETS = [{"boostName":"Catppuccin Mocha","dotAngleDeg":267,"dotPos":{"x":0.4885,"y":0.2803},"dotDistance":0.34,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.6734,"y":0.3646},"brightness":0.58,"saturation":0.3,"contrast":0.62,"fontFamily":"","enableColorBoost":true,"smartInvert":false,"autoTheme":false,"textCaseOverride":"none","sizeOverride":1,"zapSelectors":[],"focusSelectors":[],"customCSS":"","changeWasMade":true,"collection":"themes","swatch":"#cba6f7"},{"boostName":"Tokyo Night","dotAngleDeg":221,"dotPos":{"x":0.334,"y":0.3557},"dotDistance":0.3,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.523,"y":0.2812},"brightness":0.46,"saturation":0.3,"contrast":0.6,"fontFamily":"","enableColorBoost":true,"smartInvert":false,"autoTheme":false,"textCaseOverride":"none","sizeOverride":1,"zapSelectors":[],"focusSelectors":[],"customCSS":"","changeWasMade":true,"collection":"themes","swatch":"#7aa2f7"},{"boostName":"Nord","dotAngleDeg":193,"dotPos":{"x":0.2856,"y":0.4505},"dotDistance":0.24,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.4176,"y":0.296},"brightness":0.54,"saturation":0.3,"contrast":0.58,"fontFamily":"","enableColorBoost":true,"smartInvert":false,"autoTheme":false,"textCaseOverride":"none","sizeOverride":1,"zapSelectors":[],"focusSelectors":[],"customCSS":"","changeWasMade":true,"collection":"themes","swatch":"#88c0d0"},{"boostName":"Dracula","dotAngleDeg":265,"dotPos":{"x":0.4808,"y":0.2808},"dotDistance":0.36,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.6685,"y":0.3586},"brightness":0.54,"saturation":0.3,"contrast":0.6,"fontFamily":"","enableColorBoost":true,"smartInvert":false,"autoTheme":false,"textCaseOverride":"none","sizeOverride":1,"zapSelectors":[],"focusSelectors":[],"customCSS":"","changeWasMade":true,"collection":"themes","swatch":"#bd93f9"},{"boostName":"Gruvbox Dark","dotAngleDeg":43,"dotPos":{"x":0.6609,"y":0.65},"dotDistance":0.34,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.4694,"y":0.7179},"brightness":0.42,"saturation":0.3,"contrast":0.58,"fontFamily":"","enableColorBoost":true,"smartInvert":false,"autoTheme":false,"textCaseOverride":"none","sizeOverride":1,"zapSelectors":[],"focusSelectors":[],"customCSS":"","changeWasMade":true,"collection":"themes","swatch":"#fabd2f"},{"boostName":"Rosé Pine","dotAngleDeg":350,"dotPos":{"x":0.7167,"y":0.4618},"dotDistance":0.22,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.6556,"y":0.6556},"brightness":0.6,"saturation":0.3,"contrast":0.56,"fontFamily":"","enableColorBoost":true,"smartInvert":false,"autoTheme":false,"textCaseOverride":"none","sizeOverride":1,"zapSelectors":[],"focusSelectors":[],"customCSS":"","changeWasMade":true,"collection":"themes","swatch":"#ebbcba"},{"boostName":"Solarized Dark","dotAngleDeg":175,"dotPos":{"x":0.2808,"y":0.5192},"dotDistance":0.26,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.3586,"y":0.3315},"brightness":0.4,"saturation":0.3,"contrast":0.56,"fontFamily":"","enableColorBoost":true,"smartInvert":false,"autoTheme":false,"textCaseOverride":"none","sizeOverride":1,"zapSelectors":[],"focusSelectors":[],"customCSS":"","changeWasMade":true,"collection":"themes","swatch":"#2aa198"},{"boostName":"One Dark","dotAngleDeg":207,"dotPos":{"x":0.304,"y":0.4001},"dotDistance":0.3,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.4694,"y":0.2821},"brightness":0.48,"saturation":0.3,"contrast":0.58,"fontFamily":"","enableColorBoost":true,"smartInvert":false,"autoTheme":false,"textCaseOverride":"none","sizeOverride":1,"zapSelectors":[],"focusSelectors":[],"customCSS":"","changeWasMade":true,"collection":"themes","swatch":"#61afef"},{"boostName":"Kanagawa","dotAngleDeg":224,"dotPos":{"x":0.3417,"y":0.3472},"dotDistance":0.28,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.5344,"y":0.2827},"brightness":0.48,"saturation":0.3,"contrast":0.6,"fontFamily":"","enableColorBoost":true,"smartInvert":false,"autoTheme":false,"textCaseOverride":"none","sizeOverride":1,"zapSelectors":[],"focusSelectors":[],"customCSS":"","changeWasMade":true,"collection":"themes","swatch":"#7e9cd8"},{"boostName":"Everforest","dotAngleDeg":88,"dotPos":{"x":0.5077,"y":0.7199},"dotDistance":0.24,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.3243,"y":0.6324},"brightness":0.4,"saturation":0.3,"contrast":0.56,"fontFamily":"","enableColorBoost":true,"smartInvert":false,"autoTheme":false,"textCaseOverride":"none","sizeOverride":1,"zapSelectors":[],"focusSelectors":[],"customCSS":"","changeWasMade":true,"collection":"themes","swatch":"#a7c080"},{"boostName":"Amethyst","dotAngleDeg":270,"dotPos":{"x":0.2308,"y":0.5475},"dotDistance":0.82,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.3067,"y":0.3067},"brightness":0.5,"saturation":0.25,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#8c36e2"},{"boostName":"Blossom","dotAngleDeg":320,"dotPos":{"x":0.2906,"y":0.3243},"dotDistance":0.82,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.5238,"y":0.2277},"brightness":0.54,"saturation":0.25,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#e546b0"},{"boostName":"Citrus","dotAngleDeg":85,"dotPos":{"x":0.764,"y":0.4293},"dotDistance":0.82,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.7094,"y":0.6757},"brightness":0.54,"saturation":0.25,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#a3e546"},{"boostName":"Coral","dotAngleDeg":12,"dotPos":{"x":0.5084,"y":0.2601},"dotDistance":0.72,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.7013,"y":0.3693},"brightness":0.56,"saturation":0.35,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#dc7358"},{"boostName":"Crimson","dotAngleDeg":0,"dotPos":{"x":0.4525,"y":0.2308},"dotDistance":0.82,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.6933,"y":0.3067},"brightness":0.5,"saturation":0.25,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#e23636"},{"boostName":"Dune","dotAngleDeg":38,"dotPos":{"x":0.5501,"y":0.4058},"dotDistance":0.32,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.6059,"y":0.487},"brightness":0.69,"saturation":0.78,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#c8bca8"},{"boostName":"Ember","dotAngleDeg":24,"dotPos":{"x":0.5661,"y":0.2348},"dotDistance":0.82,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.7552,"y":0.402},"brightness":0.5,"saturation":0.25,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#e27b36"},{"boostName":"Forest","dotAngleDeg":120,"dotPos":{"x":0.7568,"y":0.5935},"dotDistance":0.82,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.5707,"y":0.764},"brightness":0.48,"saturation":0.25,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#2ee12e"},{"boostName":"Fuchsia","dotAngleDeg":300,"dotPos":{"x":0.2432,"y":0.4065},"dotDistance":0.82,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.4293,"y":0.236},"brightness":0.5,"saturation":0.25,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#e236e2"},{"boostName":"Glacier","dotAngleDeg":190,"dotPos":{"x":0.5,"y":0.7733},"dotDistance":0.82,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.2761,"y":0.6568},"brightness":0.53,"saturation":0.25,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#42c9e4"},{"boostName":"Graphite","dotAngleDeg":0,"dotPos":{"x":0.5,"y":0.5},"dotDistance":0,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.5,"y":0.5},"brightness":0.48,"saturation":1,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#888888"},{"boostName":"Lagoon","dotAngleDeg":170,"dotPos":{"x":0.5935,"y":0.7568},"dotDistance":0.82,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.3432,"y":0.7239},"brightness":0.5,"saturation":0.25,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#36e2c6"},{"boostName":"Mocha","dotAngleDeg":28,"dotPos":{"x":0.5567,"y":0.3256},"dotDistance":0.55,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.6753,"y":0.4464},"brightness":0.43,"saturation":0.55,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#b47844"},{"boostName":"Obsidian","dotAngleDeg":0,"dotPos":{"x":0.5,"y":0.5},"dotDistance":0,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.5,"y":0.5},"brightness":0.1,"saturation":1,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#303030"},{"boostName":"Ocean","dotAngleDeg":215,"dotPos":{"x":0.3845,"y":0.7477},"dotDistance":0.82,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.2308,"y":0.5475},"brightness":0.5,"saturation":0.25,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#367ee2"},{"boostName":"Porcelain","dotAngleDeg":0,"dotPos":{"x":0.5,"y":0.5},"dotDistance":0,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.5,"y":0.5},"brightness":0.94,"saturation":1,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#f1f1f1"},{"boostName":"Rosé","dotAngleDeg":342,"dotPos":{"x":0.3717,"y":0.2587},"dotDistance":0.82,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.6241,"y":0.2565},"brightness":0.53,"saturation":0.25,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#e44273"},{"boostName":"Solar","dotAngleDeg":48,"dotPos":{"x":0.6683,"y":0.2846},"dotDistance":0.82,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.773,"y":0.5143},"brightness":0.52,"saturation":0.25,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#e3c23e"},{"boostName":"Spearmint","dotAngleDeg":150,"dotPos":{"x":0.6543,"y":0.6839},"dotDistance":0.72,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.4379,"y":0.7318},"brightness":0.58,"saturation":0.35,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#60dd9f"},{"boostName":"Twilight","dotAngleDeg":240,"dotPos":{"x":0.2906,"y":0.6757},"dotDistance":0.82,"secondaryDotAngleDegDelta":55,"secondaryDotPos":{"x":0.236,"y":0.4293},"brightness":0.48,"saturation":0.25,"contrast":0.55,"enableColorBoost":true,"smartInvert":false,"autoTheme":false,"collection":"colors","swatch":"#2e2ee1"}];
+  const GLOBAL_PRESET_FIELDS = [
+    "dotAngleDeg", "dotPos", "dotDistance",
+    "secondaryDotAngleDegDelta", "secondaryDotPos",
+    "brightness", "saturation", "contrast",
+    "enableColorBoost", "smartInvert", "autoTheme"
+  ];
 
   // Reusing an existing Fluent id keeps the toast styling/localization intact.
   // The label text is replaced with our own status message after creation.
@@ -294,8 +304,40 @@
     }
   }
 
-  /** Finds only the original named Boost; generated clones are never promoted. */
+  /** Resolve a settings-selected preset first, otherwise the named source Boost. */
   function refreshGlobalTemplate() {
+    const presetName = getString(P_GLOBAL_PRESET, "").trim();
+    if (presetName) {
+      const preset = GLOBAL_PRESETS.find(item => item.boostName === presetName);
+      if (!preset) {
+        warn(`Unknown global preset "${presetName}"; global preset application is disabled.`);
+        globalTemplate = null;
+        globalTemplateHash = "";
+        globalApplied.clear();
+        return null;
+      }
+      // Deliberately partial: buildBoostData merges this over each site's
+      // current Boost, preserving site-specific CSS and non-color controls.
+      const template = {
+        boostName: `Zen Boost Sync · ${preset.boostName}`,
+        changeWasMade: true,
+      };
+      for (const field of GLOBAL_PRESET_FIELDS) {
+        if (preset[field] !== undefined) template[field] = cloneBoostData(preset[field]);
+      }
+      const hash = boostDataHash(template);
+      if (hash !== globalTemplateHash) {
+        globalTemplateHash = hash;
+        globalTemplate = template;
+        for (const host of globalApplied.keys()) {
+          applyGlobalToHost(host, globalTemplate, true);
+        }
+      } else if (!globalTemplate) {
+        globalTemplate = template;
+      }
+      return globalTemplate;
+    }
+
     const name = getGlobalName();
     if (!name) {
       globalTemplate = null;
@@ -1034,11 +1076,13 @@
         timer = null;
       }
       tick();
-      if (topic === P_GLOBAL_NAME) {
+      if (topic === P_GLOBAL_NAME || topic === P_GLOBAL_PRESET) {
         globalApplied.clear();
         globalTemplate = null;
         globalTemplateHash = "";
-        try { Services.prefs.setStringPref(P_GLOBAL_SOURCE, ""); } catch (e) {}
+        if (topic === P_GLOBAL_NAME) {
+          try { Services.prefs.setStringPref(P_GLOBAL_SOURCE, ""); } catch (e) {}
+        }
         applyGlobalToOpenTabs();
       }
     },
