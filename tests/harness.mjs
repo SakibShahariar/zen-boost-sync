@@ -554,6 +554,9 @@ try {
       boostName: "GitHub Dark",
       brightness: 0.81,
     });
+    // Ensure the recreated file has a distinct stat signature even on
+    // coarse-timestamp CI filesystems.
+    await fs.utimes(file("recreated.json"), new Date(), new Date(Date.now() + 5000));
     await tick();
     assert.equal(activeData("github.com").brightness, 0.81);
   });
