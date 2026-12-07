@@ -1054,16 +1054,39 @@
   }
 
   const prefObserver = {
-    observe(subject, topic) {
-      if (
-        topic === P_GLOBAL_SOURCE ||
-        (topic !== LEGACY_PATH_PREF &&
-          topic !== P_FOLDERS &&
-          !topic.startsWith(PREFIX))
-      ) {
+    // nsIPrefObserver sends "nsPref:changed" as the topic and the actual
+    // preference name as the third (data) argument.
+    observe(subject, topic, data) {
+      if (topic !== "nsPref:changed") {
         return;
       }
-      log(`Preference changed: ${topic}. Rescanning.`);
+      const prefName = typeof data === "string" ? data : "";
+      if (!prefName || prefName === P_GLOBAL_SOURCE) {
+        return;
+      }
+
+      if (prefName === P_GLOBAL_NAME || prefName === P_GLOBAL_PRESET) {
+        globalApplied.clear();
+        globalTemplate = null;
+        globalTemplateHash = "";
+        if (prefName === P_GLOBAL_NAME) {
+          try { Services.prefs.setStringPref(P_GLOBAL_SOURCE, ""); } catch (e) {}
+        }
+        // Apply synchronously to tabs that are already open. Navigation
+        // events use refreshGlobalTemplate() for subsequent sites.
+        applyGlobalToOpenTabs();
+        return;
+      }
+
+      const watcherPrefs = new Set([
+        LEGACY_PATH_PREF, P_FOLDERS, P_INTERVAL, P_DEBOUNCE,
+        P_RECURSIVE, P_TOASTS, P_ERROR_TOASTS, P_DEBUG,
+      ]);
+      if (!watcherPrefs.has(prefName)) {
+        return;
+      }
+
+      log(`Preference changed: ${prefName}. Rescanning.`);
       fileState.clear();
       pending.clear();
       unmatched.clear();
@@ -1076,15 +1099,6 @@
         timer = null;
       }
       tick();
-      if (topic === P_GLOBAL_NAME || topic === P_GLOBAL_PRESET) {
-        globalApplied.clear();
-        globalTemplate = null;
-        globalTemplateHash = "";
-        if (topic === P_GLOBAL_NAME) {
-          try { Services.prefs.setStringPref(P_GLOBAL_SOURCE, ""); } catch (e) {}
-        }
-        applyGlobalToOpenTabs();
-      }
     },
   };
 
