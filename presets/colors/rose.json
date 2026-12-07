@@ -1,0 +1,27 @@
+{
+  "boostName": "Rosé",
+  "dotAngleDeg": 342,
+  "dotPos": {
+    "x": 0.3717,
+    "y": 0.2587
+  },
+  "dotDistance": 0.82,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.6241,
+    "y": 0.2565
+  },
+  "brightness": 0.53,
+  "saturation": 0.25,
+  "contrast": 0.55,
+  "fontFamily": "",
+  "enableColorBoost": true,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}

@@ -47,6 +47,16 @@ Once Zen has finished loading its Boosts, the mod reads every watched file and a
 
 ---
 
+## Color presets
+
+The repository includes **20 named, ready-to-use color presets** built with Zen's native Boost color controls. Browse [all presets and setup instructions](presets/README.md), then copy a JSON file from [presets/colors](presets/colors) into a watched folder.
+
+Presets include Crimson, Ember, Solar, Forest, Lagoon, Glacier, Ocean, Twilight, Amethyst, Blossom, Rosé, Graphite, Mocha, Spearmint, Citrus, Fuchsia, Coral, Porcelain, Obsidian and Dune.
+
+To apply one, create or activate a Boost on the target site with the exact same name as the preset's `boostName`. To apply it across sites, use the existing **Apply this Boost to every site** setting. Presets contain no domain restrictions, website-specific CSS, or element selectors.
+
+---
+
 ## Installation
 
 1. In Zen, go to **Settings → Sine Mods**, open the Sine settings (gear icon), and enable:

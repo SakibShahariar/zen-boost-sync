@@ -1,0 +1,27 @@
+{
+  "boostName": "Spearmint",
+  "dotAngleDeg": 150,
+  "dotPos": {
+    "x": 0.6543,
+    "y": 0.6839
+  },
+  "dotDistance": 0.72,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.4379,
+    "y": 0.7318
+  },
+  "brightness": 0.58,
+  "saturation": 0.35,
+  "contrast": 0.55,
+  "fontFamily": "",
+  "enableColorBoost": true,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}

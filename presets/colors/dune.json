@@ -1,0 +1,27 @@
+{
+  "boostName": "Dune",
+  "dotAngleDeg": 38,
+  "dotPos": {
+    "x": 0.5501,
+    "y": 0.4058
+  },
+  "dotDistance": 0.32,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.6059,
+    "y": 0.487
+  },
+  "brightness": 0.69,
+  "saturation": 0.78,
+  "contrast": 0.55,
+  "fontFamily": "",
+  "enableColorBoost": true,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}

@@ -1,0 +1,27 @@
+{
+  "boostName": "Lagoon",
+  "dotAngleDeg": 170,
+  "dotPos": {
+    "x": 0.5935,
+    "y": 0.7568
+  },
+  "dotDistance": 0.82,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.3432,
+    "y": 0.7239
+  },
+  "brightness": 0.5,
+  "saturation": 0.25,
+  "contrast": 0.55,
+  "fontFamily": "",
+  "enableColorBoost": true,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add 20 named Zen-native color Boost presets, with usage documentation and automated schema checks.
+
+
 ## 2.3.4 — Sine update metadata
 
 - Add the full UTC `updatedAt` timestamp required for reliable Sine update detection.

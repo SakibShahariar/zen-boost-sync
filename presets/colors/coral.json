@@ -1,0 +1,27 @@
+{
+  "boostName": "Coral",
+  "dotAngleDeg": 12,
+  "dotPos": {
+    "x": 0.5084,
+    "y": 0.2601
+  },
+  "dotDistance": 0.72,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.7013,
+    "y": 0.3693
+  },
+  "brightness": 0.56,
+  "saturation": 0.35,
+  "contrast": 0.55,
+  "fontFamily": "",
+  "enableColorBoost": true,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}

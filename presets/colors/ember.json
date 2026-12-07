@@ -1,0 +1,27 @@
+{
+  "boostName": "Ember",
+  "dotAngleDeg": 24,
+  "dotPos": {
+    "x": 0.5661,
+    "y": 0.2348
+  },
+  "dotDistance": 0.82,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.7552,
+    "y": 0.402
+  },
+  "brightness": 0.5,
+  "saturation": 0.25,
+  "contrast": 0.55,
+  "fontFamily": "",
+  "enableColorBoost": true,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}

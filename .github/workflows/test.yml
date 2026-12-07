@@ -22,3 +22,5 @@ jobs:
           node-version: 22
       - name: Run regression harness
         run: node tests/harness.mjs
+      - name: Validate color presets
+        run: node tests/presets.mjs

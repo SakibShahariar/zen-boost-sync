@@ -1,0 +1,27 @@
+{
+  "boostName": "Fuchsia",
+  "dotAngleDeg": 300,
+  "dotPos": {
+    "x": 0.2432,
+    "y": 0.4065
+  },
+  "dotDistance": 0.82,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.4293,
+    "y": 0.236
+  },
+  "brightness": 0.5,
+  "saturation": 0.25,
+  "contrast": 0.55,
+  "fontFamily": "",
+  "enableColorBoost": true,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}

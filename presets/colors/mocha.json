@@ -1,0 +1,27 @@
+{
+  "boostName": "Mocha",
+  "dotAngleDeg": 28,
+  "dotPos": {
+    "x": 0.5567,
+    "y": 0.3256
+  },
+  "dotDistance": 0.55,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.6753,
+    "y": 0.4464
+  },
+  "brightness": 0.43,
+  "saturation": 0.55,
+  "contrast": 0.55,
+  "fontFamily": "",
+  "enableColorBoost": true,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}

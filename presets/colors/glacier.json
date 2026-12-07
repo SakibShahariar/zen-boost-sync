@@ -1,0 +1,27 @@
+{
+  "boostName": "Glacier",
+  "dotAngleDeg": 190,
+  "dotPos": {
+    "x": 0.5,
+    "y": 0.7733
+  },
+  "dotDistance": 0.82,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.2761,
+    "y": 0.6568
+  },
+  "brightness": 0.53,
+  "saturation": 0.25,
+  "contrast": 0.55,
+  "fontFamily": "",
+  "enableColorBoost": true,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}

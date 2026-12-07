@@ -1,0 +1,27 @@
+{
+  "boostName": "Citrus",
+  "dotAngleDeg": 85,
+  "dotPos": {
+    "x": 0.764,
+    "y": 0.4293
+  },
+  "dotDistance": 0.82,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.7094,
+    "y": 0.6757
+  },
+  "brightness": 0.54,
+  "saturation": 0.25,
+  "contrast": 0.55,
+  "fontFamily": "",
+  "enableColorBoost": true,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}
