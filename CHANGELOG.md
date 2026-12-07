@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 2.6.1 — preference listener fix
+
+- Read Gecko preference-change notifications from their actual preference-name argument, so changing Global Boost theme applies immediately.
+- Added regression coverage for switching presets on already-open tabs and clarified that presets affect webpage Boosts, not Zen browser chrome.
+
 ## 2.6.0 — global preset settings
 
 - Move all 30 presets into Zen Boost Sync's Sine settings as a Global theme selector.
