@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Add 20 named Zen-native color Boost presets, with usage documentation and automated schema checks.
+- Add Classic, a reset-style preset using Zen's exact default Boost values, alongside the 20 named color presets.
+- Extend preset documentation and automated validation to cover Classic's native defaults.
 
 
 ## 2.3.4 — Sine update metadata

@@ -1,0 +1,27 @@
+{
+  "boostName": "Classic",
+  "dotAngleDeg": 131.61,
+  "dotPos": {
+    "x": 0.76,
+    "y": 0.66
+  },
+  "dotDistance": 0.91,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.5,
+    "y": 0.81
+  },
+  "brightness": 0.5,
+  "saturation": 0.5,
+  "contrast": 0.75,
+  "fontFamily": "",
+  "enableColorBoost": false,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}

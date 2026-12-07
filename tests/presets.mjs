@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../presets/colors");
 const files = (await fs.readdir(root)).filter(name => name.endsWith(".json")).sort();
-assert.equal(files.length, 20, "expected exactly 20 color presets");
+assert.equal(files.length, 21, "expected 20 color presets plus Classic");
 
 const names = new Set();
 for (const file of files) {
@@ -15,7 +15,18 @@ for (const file of files) {
   assert.ok(!names.has(data.boostName), file + ": duplicate boostName");
   names.add(data.boostName);
 
-  assert.equal(data.enableColorBoost, true, file + ": color boost enabled");
+  if (data.boostName === "Classic") {
+    assert.equal(data.enableColorBoost, false, "Classic: native color boost disabled");
+    assert.equal(data.dotAngleDeg, 131.61, "Classic: Zen default hue");
+    assert.deepEqual(data.dotPos, { x: 0.76, y: 0.66 }, "Classic: Zen default primary position");
+    assert.equal(data.dotDistance, 0.91, "Classic: Zen default picker distance");
+    assert.deepEqual(data.secondaryDotPos, { x: 0.5, y: 0.81 }, "Classic: Zen default secondary position");
+    assert.equal(data.brightness, 0.5, "Classic: Zen default brightness");
+    assert.equal(data.saturation, 0.5, "Classic: Zen default saturation");
+    assert.equal(data.contrast, 0.75, "Classic: Zen default contrast");
+  } else {
+    assert.equal(data.enableColorBoost, true, file + ": color boost enabled");
+  }
   assert.equal(data.autoTheme, false, file + ": fixed preset hue");
   assert.equal(data.smartInvert, false, file + ": smart invert disabled");
   assert.ok(Number.isFinite(data.dotAngleDeg) && data.dotAngleDeg >= 0 && data.dotAngleDeg < 360, file + ": valid hue");
@@ -33,4 +44,5 @@ for (const file of files) {
   assert.equal(data.customCSS, "", file + ": no site-specific CSS");
   assert.ok(!("domains" in data) && !("domain" in data), file + ": safe name matching");
 }
-console.log(`Validated ${files.length} Zen Boost color presets.`);
+assert.ok(names.has("Classic"), "Classic reset preset is present");
+console.log(`Validated ${files.length} Zen Boost presets, including Classic.`);

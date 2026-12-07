@@ -1,11 +1,12 @@
 # Zen Boost color presets
 
-Twenty ready-to-use presets built with Zen's native Boost color controls.
+Twenty color presets plus **Classic**, which restores Zen's built-in default Boost appearance using the exact default values from Zen's Boost manager.
 
 ## Presets
 
 | Preset | Color family | Preview |
 | --- | --- | --- |
+| **Classic** | Zen default | Native reset values |
 | **Crimson** | Red | `#e23636` |
 | **Ember** | Orange | `#e27b36` |
 | **Solar** | Yellow | `#e3c23e` |
@@ -33,6 +34,8 @@ Twenty ready-to-use presets built with Zen's native Boost color controls.
 2. Open the target website in Zen and create or activate a Boost named **exactly** like the file's `boostName` (for example, `Lagoon`).
 3. Zen Boost Sync detects the file and applies its native color settings. The Boost remains editable in Zen's editor.
 4. To use the same preset across sites, set **Apply this Boost to every site** in Zen Boost Sync settings to the same name. Create the named source Boost first.
+
+**Classic** is the exception to the color presets: it intentionally keeps Zen's default color boost disabled and uses Zen's native default hue, positions, brightness, saturation and contrast. Use it as a reset-style baseline.
 
 These files intentionally omit `domains`: name matching only updates active Boosts with the matching name. For a new site with no Boost yet, create the named Boost in Zen first, or add an explicit `domains` list containing the exact hostname(s) you want the file to create.
 
