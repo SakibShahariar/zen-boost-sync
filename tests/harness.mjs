@@ -665,6 +665,22 @@ try {
     await tick();
   });
 
+
+  await check("a ready but empty Boost store clears the cached global template", async () => {
+    prefs.set("extensions.zen-boost-sync.global-boost-name", "Empty Store Global");
+    addDomain("empty-store-source.example", "Empty Store Global");
+    manager.__zenBoostSync.applyGlobalToHost("empty-store-clone.example");
+    assert.equal(manager.registeredDomains.has("empty-store-clone.example"), true);
+    for (const entry of manager.registeredDomains.values()) {
+      entry.boostEntries.clear();
+      entry.activeBoostId = null;
+    }
+    const before = manager.saves.length;
+    manager.__zenBoostSync.applyGlobalToHost("must-stay-empty.example");
+    assert.equal(manager.registeredDomains.has("must-stay-empty.example"), false);
+    assert.equal(manager.saves.length, before);
+  });
+
   console.log(`\n${results.length} checks passed.`);
 } finally {
   manager.__zenBoostSync.stop();
