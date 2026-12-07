@@ -15,6 +15,7 @@ const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "zen-boost-sync-"));
 const prefs = new Map();
 const toasts = [];
 
+const prefObservers = new Set();
 const prefBranch = {
   getStringPref: (name, fallback = "") =>
     prefs.has(name) ? String(prefs.get(name)) : fallback,
@@ -26,13 +27,23 @@ const prefBranch = {
   setStringPref: (name, value) => prefs.set(name, value),
   setIntPref: (name, value) => prefs.set(name, value),
   setBoolPref: (name, value) => prefs.set(name, value),
-  addObserver() {},
-  removeObserver() {},
+  addObserver(_name, observer) { prefObservers.add(observer); },
+  removeObserver(_name, observer) { prefObservers.delete(observer); },
+  notifyChanged(name) {
+    for (const observer of prefObservers) {
+      observer.observe(null, "nsPref:changed", name);
+    }
+  },
 };
 
 const toastContainer = { children: [] };
 const fakeWindow = {
   document: { getElementById: () => toastContainer },
+  gBrowser: {
+    tabs: [],
+    addProgressListener() {},
+    removeProgressListener() {},
+  },
   gZenUIManager: {
     showToast(id) {
       const label = { textContent: null };
@@ -151,7 +162,7 @@ Object.assign(globalThis, {
     env: { get: () => os.homedir() },
     wm: {
       getMostRecentWindow: () => fakeWindow,
-      getEnumerator: () => [],
+      getEnumerator: () => [fakeWindow],
     },
     obs: servicesObs,
   },
@@ -319,6 +330,26 @@ try {
     assert.equal(activeData("newsite.com").boostName, "New Site Boost");
     assert.equal(activeData("newsite.com").brightness, 0.33);
     assert.equal(manager.saves.length, 6);
+  });
+
+  await check("changing Global theme applies the selected preset to already-open tabs", async () => {
+    addDomain("preset-test.example", "Existing Site Boost");
+    fakeWindow.gBrowser.tabs = [{
+      linkedBrowser: {
+        currentURI: { scheme: "https", host: "preset-test.example" },
+      },
+    }];
+    const prefName = "extensions.zen-boost-sync.global-preset";
+    prefs.set(prefName, "Nord");
+    prefBranch.notifyChanged(prefName);
+    assert.equal(activeData("preset-test.example").boostName, "Zen Boost Sync · Nord");
+    assert.equal(activeData("preset-test.example").enableColorBoost, true);
+    assert.equal(activeData("preset-test.example").autoTheme, false);
+    assert.equal(activeData("preset-test.example").dotAngleDeg, 193);
+    assert.equal(manager.saves.at(-1).domain, "preset-test.example");
+    // A setting change must take priority over an older named global source.
+    assert.notEqual(activeData("preset-test.example").boostName, "Global Boost");
+    fakeWindow.gBrowser.tabs = [];
   });
 
   await check("a named global boost is cloned onto any visited site", async () => {
