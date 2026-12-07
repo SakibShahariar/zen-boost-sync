@@ -2,9 +2,18 @@
 
 ## Unreleased
 
+## 2.4.0 — built-in color preset gallery
+
+- Add a searchable, swatch-based gallery directly to Zen's native Boost editor.
+- Bundle all 21 presets with the Sine mod; selecting one updates only color controls and preserves the Boost's name, CSS, typography, size, and selectors.
+- Apply Classic as a one-click reset to Zen's native default color settings.
+- Add source-to-bundle parity checks and a syntax check for the gallery script.
+
+## 2.3.5 — preset library
+
 - Add Classic, a reset-style preset using Zen's exact default Boost values, alongside the 20 named color presets.
 - Extend preset documentation and automated validation to cover Classic's native defaults.
-
+- Publish a fresh Sine update timestamp.
 
 ## 2.3.4 — Sine update metadata
 
@@ -78,9 +87,8 @@ First release of the fork. Rewritten watcher and safer boost matching.
 - Stat-based signature checks (size + mtime) replace unconditional file reads; contents are only read when a signature changes.
 - Content hashes prevent re-applying identical data and detect edits even when mtime is coarse.
 - Polls are serialized with a running guard and self-scheduling timeout, so slow ticks can't overlap.
-- Preference changes trigger an immediate rescan instead of waiting for the next tick.
+- Preference changes trigger an immediate rescan instead of waiting for the next check.
 - Only **active** boosts with a matching name (or explicit domains) are updated. The old fallback that force-updated whichever tab happened to be focused was removed.
-- `saveBoostToStore()` is now the single save path (previously `updateBoost()` and `saveBoostToStore()` were both called).
 
 ### Fixed
 - Atomic saves (write-temp-then-rename) are detected and applied.

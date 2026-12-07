@@ -47,13 +47,20 @@ Once Zen has finished loading its Boosts, the mod reads every watched file and a
 
 ---
 
-## Color presets
+## Built-in color gallery
 
-The repository includes **20 named color presets plus Classic**, a reset-style preset built with Zen's native Boost color controls. Browse [all presets and setup instructions](presets/README.md), then copy a JSON file from [presets/colors](presets/colors) into a watched folder.
+The native Zen Boost editor now has a **Color presets** button. Open any site's Boost editor, choose a preset from the searchable gallery, and its color settings are applied immediately to the Boost you're editing.
 
-Presets include Classic (Zen defaults), Crimson, Ember, Solar, Forest, Lagoon, Glacier, Ocean, Twilight, Amethyst, Blossom, Rosé, Graphite, Mocha, Spearmint, Citrus, Fuchsia, Coral, Porcelain, Obsidian and Dune.
+- Includes **21 presets**: Classic plus 20 named colors.
+- Each preset has a color swatch and searchable name.
+- Applying a preset changes only Zen's color controls. It preserves the current Boost name, custom CSS, fonts, text case, size, and zap/focus selectors.
+- **Classic** restores Zen's native default color settings.
+- Changes use Zen's own Boost editor data and save through Zen's normal editor lifecycle. Close the editor to persist the change.
+- Presets are bundled with the Sine mod, so no manual JSON copying is required for the gallery.
 
-To apply one, create or activate a Boost on the target site with the exact same name as the preset's `boostName`. To apply it across sites, use the existing **Apply this Boost to every site** setting. Presets contain no domain restrictions, website-specific CSS, or element selectors.
+The JSON source files remain available in [presets/colors](presets/colors) for file-based workflows and the hot-reload watcher. See [preset documentation](presets/README.md).
+
+Preset names: Classic, Crimson, Ember, Solar, Forest, Lagoon, Glacier, Ocean, Twilight, Amethyst, Blossom, Rosé, Graphite, Mocha, Spearmint, Citrus, Fuchsia, Coral, Porcelain, Obsidian and Dune.
 
 ---
 
@@ -108,13 +115,15 @@ Notes:
 
 ## Development
 
-Run the local test harness (Node 18+). GitHub Actions runs the same harness on pushes and pull requests targeting `main`:
+Run the local test suite (Node 18+). GitHub Actions runs the regression harness, preset/source parity checks, and gallery script syntax check on pushes and pull requests targeting `main`:
 
 ```bash
 node tests/harness.mjs
+node tests/presets.mjs
+node --check zen-boost-presets.uc.js
 ```
 
-It stubs the Gecko globals, loads `zen-boost-sync.uc.js`, and checks initial discovery, name matching, explicit-domain safety, global source identity, invalid-file recovery, atomic saves, duplicate-content detection, watcher lifecycle, multi-folder recursive scans, startup races, and deterministic conflict handling.
+The watcher harness stubs Gecko globals and checks initial discovery, name matching, explicit-domain safety, global source identity, invalid-file recovery, atomic saves, duplicate-content detection, watcher lifecycle, multi-folder recursive scans, startup races, and deterministic conflict handling. The preset tests validate every source preset and ensure the bundled gallery data stays in sync.
 
 ---
 

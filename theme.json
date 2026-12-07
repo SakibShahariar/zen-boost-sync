@@ -1,22 +1,30 @@
 {
   "id": "zen-boost-sync",
   "name": "Zen Boost Sync",
-  "description": "Watches Boost JSON files on disk and keeps the matching active Boosts in Zen in sync, with safe matching and debounced reloads.",
+  "description": "Keeps Boost JSON files in sync with Zen and adds a built-in gallery of 21 color presets to the native Boost editor.",
   "homepage": "https://github.com/SakibShahariar/zen-boost-sync",
   "readme": "https://raw.githubusercontent.com/SakibShahariar/zen-boost-sync/main/README.md",
   "author": "Sakib Shahariar",
-  "version": "2.3.5",
+  "version": "2.4.0",
   "tags": [
     "Boosts",
     "Developer",
     "Hot-Reload",
     "Productivity",
-    "Customization"
+    "Customization",
+    "Themes"
   ],
   "scripts": {
     "zen-boost-sync.uc.js": {
       "name": "Zen Boost Sync",
       "description": "Watches Boost files and applies changes to the matching active Boosts",
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    },
+    "zen-boost-presets.uc.js": {
+      "name": "Zen Boost color presets",
+      "description": "Adds a searchable gallery of built-in color presets to Zen's Boost editor",
       "include": [
         "chrome://browser/content/browser.xhtml"
       ]
@@ -27,5 +35,5 @@
     "zen"
   ],
   "createdAt": "2026-05-26",
-  "updatedAt": "2026-12-07T13:58:00Z"
+  "updatedAt": "2026-12-07T14:07:32Z"
 }
