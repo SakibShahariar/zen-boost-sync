@@ -64,6 +64,7 @@
   let firstTick = true;
   let startupSyncPending = true;
   let startupSyncRunning = false;
+  let boostStoreReady = false;
   const errorToastAtByKey = new Map(); // key -> last error toast time (ms)
   let stopped = false;
 
@@ -341,7 +342,7 @@
       return globalTemplate;
     }
 
-    if (anyBoosts) {
+    if (anyBoosts || boostStoreReady) {
       if (globalTemplate) {
         log(`Configured global Boost source "${name}" is missing; refusing to adopt a generated clone.`);
       }
@@ -721,6 +722,7 @@
    * notification fires before this script is installed.
    */
   async function startupSync() {
+    boostStoreReady = true;
     if (!startupSyncPending || startupSyncRunning) {
       return;
     }
@@ -1084,6 +1086,9 @@
 
   const boostReadyObserver = {
     observe(subject, topic) {
+      if (topic === "zen-boosts-update") {
+        boostStoreReady = true;
+      }
       if (topic === "zen-boosts-update" && startupSyncPending) {
         startupSync();
       }
