@@ -80,8 +80,8 @@
   {
     "type": "dropdown",
     "property": "extensions.zen-boost-sync.global-preset",
-    "label": "Global theme",
-    "description": "Apply one theme or color to every website. This takes priority over the named global Boost below. Choose Off to use the named Boost setting instead.",
+    "label": "Global Boost theme",
+    "description": "Apply a Zen Boost color preset to every website. This changes webpage appearance, not Zen's toolbar, sidebar, or browser chrome theme; it does not replace Matugen's browser UI styling. Takes priority over the named global Boost.",
     "defaultValue": "",
     "options": [
       {
