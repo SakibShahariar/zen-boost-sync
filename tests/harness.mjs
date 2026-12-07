@@ -357,6 +357,7 @@ try {
     prefs.set("extensions.zen-boost-sync.global-preset", "");
     prefBranch.notifyChanged("extensions.zen-boost-sync.global-preset");
     prefs.set("extensions.zen-boost-sync.global-boost-name", "Global Boost");
+    const before = manager.saves.length;
     addDomain("template-source.com", "Global Boost");
     const template = activeData("template-source.com");
     template.brightness = 0.77;
@@ -365,11 +366,11 @@ try {
     assert.ok(manager.registeredDomains.has("every-site.com"));
     assert.equal(activeData("every-site.com").boostName, "Global Boost");
     assert.equal(activeData("every-site.com").brightness, 0.77);
-    assert.equal(manager.saves.length, 7);
+    assert.equal(manager.saves.length, before + 1);
 
     // Visiting again with unchanged data must not rewrite the boost.
     manager.__zenBoostSync.applyGlobalToHost("every-site.com");
-    assert.equal(manager.saves.length, 7);
+    assert.equal(manager.saves.length, before + 1);
   });
 
   await check("reverting a file to a previously applied value re-applies it", async () => {
