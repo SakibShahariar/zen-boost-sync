@@ -353,6 +353,9 @@ try {
   });
 
   await check("a named global boost is cloned onto any visited site", async () => {
+    // Clear the selected preset so this test exercises the legacy named-Boost path.
+    prefs.set("extensions.zen-boost-sync.global-preset", "");
+    prefBranch.notifyChanged("extensions.zen-boost-sync.global-preset");
     prefs.set("extensions.zen-boost-sync.global-boost-name", "Global Boost");
     addDomain("template-source.com", "Global Boost");
     const template = activeData("template-source.com");
