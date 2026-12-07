@@ -60,7 +60,7 @@ The mod creates and activates a Boost for those hostnames immediately — no res
 
 Use this when you generate colors elsewhere and want them applied everywhere.
 
-1. Create a Boost in Zen with a name you choose, for example `Global`: open a site, use Zen's built-in Boost editor to create/apply a Boost, and rename it. Optionally use **Export Boost** to save a JSON copy into a watched folder so later file edits stay in sync. The mod uses this existing Boost as the template — it does not create the source Boost for you. It pins the source by its domain and internal ID; if you delete or rename that original Boost, existing generated copies are not promoted to become a new source.
+1. Create a Boost in Zen with a name you choose, for example `Global`: open a site, use Zen's built-in Boost editor to create/apply a Boost, and rename it. Optionally use **Export Boost** to save a JSON copy into a watched folder so later file edits stay in sync. The mod uses this existing Boost as the template — it does not create the source Boost for you. It pins the source by its domain and internal ID; if you delete or rename that original Boost, existing generated copies are not promoted to become a new source. To select a replacement source, clear the setting and enter the new Boost name again.
 2. Go to **Settings → Sine Mods → Zen Boost Sync** and set **Apply this Boost to every site** to that exact name. Leave it empty to disable global mode.
 3. That Boost's colors are now copied to every http(s) site you open. Tabs that were already open when Zen started are covered too.
 4. To change the colors everywhere:
