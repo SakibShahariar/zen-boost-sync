@@ -433,6 +433,179 @@ try {
     prefs.set("extensions.zen-boost-sync.notify-errors", false);
   });
 
+
+  await check("generated global clones are never promoted when the original source is deleted", async () => {
+    const source = manager.registeredDomains.get("template-source.com");
+    source.boostEntries.delete("template-source.com-id");
+    const before = manager.saves.length;
+    manager.__zenBoostSync.applyGlobalToHost("clone-must-not-be-source.com");
+    assert.equal(manager.registeredDomains.has("clone-must-not-be-source.com"), false);
+    assert.equal(manager.saves.length, before);
+  });
+
+  await check("invalid explicit domains never fall back to name matching", async () => {
+    const before = manager.saves.length;
+    const brightness = activeData("github.com").brightness;
+    await write("invalid-target.json", {
+      boostName: "GitHub Dark",
+      domains: ["not a valid host"],
+      brightness: 0.01,
+    });
+    await tick();
+    assert.equal(manager.saves.length, before);
+    assert.equal(activeData("github.com").brightness, brightness);
+    await write("empty-target.json", {
+      boostName: "GitHub Dark",
+      domains: [],
+      brightness: 0.02,
+    });
+    await tick();
+    assert.equal(manager.saves.length, before);
+    assert.equal(activeData("github.com").brightness, brightness);
+  });
+
+  await check("valid explicit domains still work when another entry is invalid", async () => {
+    const before = manager.saves.length;
+    await write("mixed-targets.json", {
+      boostName: "Local Dev Boost",
+      domains: ["localhost", "bad host"],
+      brightness: 0.44,
+    });
+    await tick();
+    assert.equal(manager.saves.length, before + 1);
+    assert.equal(activeData("localhost").brightness, 0.44);
+    assert.equal(activeData("github.com").brightness, 0.9);
+  });
+
+  await check("correcting invalid JSON is detected even with unchanged size and mtime", async () => {
+    const target = file("recovery.json");
+    const valid = JSON.stringify({ boostName: "GitHub Dark", brightness: 0.28 });
+    const invalid = valid.slice(0, -1) + "x";
+    assert.equal(invalid.length, valid.length);
+    await IOUtils.writeUTF8(target, invalid);
+    await tick();
+    const before = manager.saves.length;
+    const stat = await fs.stat(target);
+    await IOUtils.writeUTF8(target, valid);
+    await fs.utimes(target, stat.atime, stat.mtime);
+    await manager.__zenBoostSync.verifyPath(target);
+    await tick();
+    assert.equal(manager.saves.length, before + 1);
+    assert.equal(activeData("github.com").brightness, 0.28);
+  });
+
+  await check("renaming a watched file removes old path state and applies the new path", async () => {
+    await write("lifecycle-old.json", {
+      boostName: "GitHub Dark",
+      brightness: 0.37,
+    });
+    await tick();
+    await fs.rename(file("lifecycle-old.json"), file("lifecycle-new.json"));
+    await tick();
+    assert.equal(activeData("github.com").brightness, 0.37);
+    assert.ok(manager.__zenBoostSync.snapshot().files.includes(file("lifecycle-new.json")));
+    assert.ok(!manager.__zenBoostSync.snapshot().files.includes(file("lifecycle-old.json")));
+  });
+
+  await check("deleting and quickly recreating a watched path applies its latest contents", async () => {
+    await write("recreated.json", {
+      boostName: "GitHub Dark",
+      brightness: 0.19,
+    });
+    await tick();
+    await IOUtils.remove(file("recreated.json"));
+    await write("recreated.json", {
+      boostName: "GitHub Dark",
+      brightness: 0.81,
+    });
+    await tick();
+    assert.equal(activeData("github.com").brightness, 0.81);
+  });
+
+  await check("a transient read failure is retried on the next poll", async () => {
+    await write("read-retry.json", {
+      boostName: "GitHub Dark",
+      brightness: 0.63,
+    });
+    const originalRead = IOUtils.readUTF8;
+    let failOnce = true;
+    IOUtils.readUTF8 = async p => {
+      if (p === file("read-retry.json") && failOnce) {
+        failOnce = false;
+        throw new Error("simulated temporary read failure");
+      }
+      return originalRead(p);
+    };
+    await tick();
+    IOUtils.readUTF8 = originalRead;
+    await tick();
+    assert.equal(activeData("github.com").brightness, 0.63);
+  });
+
+  await check("conflicting files targeting one site resolve in deterministic path order", async () => {
+    await write("conflict-b.json", {
+      boostName: "GitHub Dark",
+      domains: ["github.com"],
+      brightness: 0.62,
+    });
+    await write("conflict-a.json", {
+      boostName: "GitHub Dark",
+      domains: ["github.com"],
+      brightness: 0.41,
+    });
+    await tick();
+    assert.equal(activeData("github.com").brightness, 0.62);
+  });
+
+  await check("multiple watch folders and recursive scans work on later polls", async () => {
+    const secondary = path.join(tmp, "secondary", "nested");
+    await fs.mkdir(secondary, { recursive: true });
+    await IOUtils.writeUTF8(
+      path.join(secondary, "recursive.json"),
+      JSON.stringify({
+        boostName: "Recursive Boost",
+        domains: ["recursive.example"],
+        brightness: 0.73,
+      })
+    );
+    prefs.set("extensions.zen-boost-sync.watch-folders", tmp + "\n" + path.join(tmp, "secondary"));
+    prefs.set("extensions.zen-boost-sync.recursive", true);
+    await tick();
+    assert.equal(activeData("recursive.example").brightness, 0.73);
+    prefs.set("extensions.zen-boost-sync.watch-folders", tmp);
+    prefs.set("extensions.zen-boost-sync.recursive", false);
+    await tick();
+  });
+
+  await check("files appearing during startup scan are discovered on the next poll", async () => {
+    const startupFolder = path.join(tmp, "startup-race");
+    await fs.mkdir(startupFolder, { recursive: true });
+    prefs.set("extensions.zen-boost-sync.watch-folders", startupFolder);
+    const originalChildren = IOUtils.getChildren;
+    let inserted = false;
+    IOUtils.getChildren = async p => {
+      const children = await originalChildren(p);
+      if (p === startupFolder && !inserted) {
+        inserted = true;
+        await IOUtils.writeUTF8(
+          path.join(startupFolder, "arrived-during-scan.json"),
+          JSON.stringify({
+            boostName: "Startup Race Boost",
+            domains: ["startup-race.example"],
+            brightness: 0.86,
+          })
+        );
+      }
+      return children;
+    };
+    await manager.__zenBoostSync.runStartupSync();
+    IOUtils.getChildren = originalChildren;
+    await tick();
+    assert.equal(activeData("startup-race.example").brightness, 0.86);
+    prefs.set("extensions.zen-boost-sync.watch-folders", tmp);
+    await tick();
+  });
+
   console.log(`\n${results.length} checks passed.`);
 } finally {
   manager.__zenBoostSync.stop();
