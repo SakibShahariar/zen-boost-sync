@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 2.4.2 — gallery interaction polish
+
+- Keep the gallery open after applying a preset so the confirmation remains visible and another preset can be selected.
+- Make search filtering hide cards reliably and bound editor initialization retries.
+
 ## 2.4.1 — preset gallery validation fix
 
 - Correct two bundled preset field names so Lagoon and Mocha match their JSON source files.

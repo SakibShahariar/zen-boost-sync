@@ -62,7 +62,7 @@
       const value = preset[field];
       if (value !== undefined) {
         data[field] = value && typeof value === "object"
-          ? structuredClone(value)
+          ? JSON.parse(JSON.stringify(value))
           : value;
       }
     }
@@ -72,14 +72,15 @@
     status.textContent = `${preset.boostName} applied. Close the editor to save.`;
   }
 
-  function attachEditor(editorWindow) {
+  function attachEditor(editorWindow, attempts = 0) {
     try {
       const doc = editorWindow.document;
       if (!doc || doc.documentElement.getAttribute("windowtype") !== "Zen:BoostEditor") return;
       const editor = editorWindow.boostEditor;
       if (!editor || editor.__zenBoostPresetGalleryAttached) return;
       if (!editor.codeEditorReady || !editor.currentBoostData || !editor.boostInfo) {
-        editorWindow.setTimeout(() => attachEditor(editorWindow), 60);
+        if (attempts < 40) editorWindow.setTimeout(() => attachEditor(editorWindow, attempts + 1), 60);
+        else console.warn("[Zen Boost Sync] Boost editor initialization timed out; preset gallery was not attached.");
         return;
       }
 
@@ -127,7 +128,6 @@
         card.append(swatch, label);
         card.addEventListener("click", () => {
           applyPreset(editor, preset, status);
-          panel.hidePopup();
         });
         grid.appendChild(card);
         return { card, name: preset.boostName.toLocaleLowerCase() };
@@ -135,7 +135,7 @@
 
       search.addEventListener("input", () => {
         const query = search.value.trim().toLocaleLowerCase();
-        for (const item of cards) item.card.hidden = !item.name.includes(query);
+        for (const item of cards) item.card.style.display = item.name.includes(query) ? "flex" : "none";
       });
       trigger.addEventListener("click", () => {
         search.value = "";
