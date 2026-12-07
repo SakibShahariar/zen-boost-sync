@@ -36,6 +36,7 @@
   const P_ERROR_TOASTS = PREFIX + "notify-errors";
   const P_DEBUG = PREFIX + "debug-logging";
   const P_GLOBAL_NAME = PREFIX + "global-boost-name";
+  const P_GLOBAL_SOURCE = PREFIX + "global-boost-source";
 
   // Reusing an existing Fluent id keeps the toast styling/localization intact.
   // The label text is replaced with our own status message after creation.
@@ -229,18 +230,23 @@
     return domain;
   }
 
+  function hasExplicitDomains(data) {
+    return Object.prototype.hasOwnProperty.call(data, "domains") ||
+      Object.prototype.hasOwnProperty.call(data, "domain");
+  }
+
   function explicitDomains(data) {
-    const raw = Array.isArray(data.domains)
+    const raw = Object.prototype.hasOwnProperty.call(data, "domains")
       ? data.domains
-      : data.domain || data.domains || [];
-    const values = Array.isArray(raw) ? raw : [raw];
+      : data.domain;
+    const values = Array.isArray(raw) ? raw : raw == null ? [] : [raw];
     const result = [];
     for (const value of values) {
       const domain = normalizeDomain(value);
       if (domain && !result.includes(domain)) {
         result.push(domain);
-      } else if (!domain && typeof value === "string" && value.trim()) {
-        warn(`Ignoring invalid domain "${value}" in a boost file.`);
+      } else {
+        warn(`Ignoring invalid domain value in an explicitly targeted boost file: ${String(value)}.`);
       }
     }
     return result;
@@ -587,16 +593,20 @@
       // -2 (no target for that domain) is not counted.
     };
 
-    if (domains.length) {
-      // Explicit domains are authoritative: create/activate a boost for a new
-      // site instead of silently doing nothing until Zen is restarted.
+    if (hasExplicitDomains(data)) {
+      // An explicit target list is authoritative, including an empty or
+      // wholly-invalid list. Never reinterpret it as unrestricted name match.
+      if (!domains.length) {
+        warn(`Not applying "${name}": the file explicitly defines domains but contains no valid targets.`);
+        return result;
+      }
       for (const domain of domains) {
         tally(applyToDomain(domain, data, name, true));
       }
       return result;
     }
 
-    // Name-only files keep the safe behavior: update existing active boosts.
+    // Name-only files keep the safe behavior only when no domain field exists.
     for (const domain of gZenBoostsManager.registeredDomains.keys()) {
       tally(applyToDomain(domain, data, name, false));
     }
@@ -617,7 +627,7 @@
     try {
       data = JSON.parse(content);
     } catch (e) {
-      fileState.set(path, { signature, error: true });
+      fileState.set(path, { signature, error: true, rawHash: hashString(content) });
       notifyErrorOnce(
         path,
         `Zen Boost Sync: invalid JSON in ${PathUtils.filename(path)}`
@@ -632,7 +642,7 @@
       typeof data.boostName !== "string" ||
       !data.boostName.trim()
     ) {
-      fileState.set(path, { signature, error: true });
+      fileState.set(path, { signature, error: true, rawHash: hashString(content) });
       notifyErrorOnce(
         path,
         `Zen Boost Sync: ${PathUtils.filename(path)} has no boostName`
@@ -672,8 +682,9 @@
 
   /** Record files present at startup without applying them. */
   async function bootstrapFile(path, signature) {
+    let content = "";
     try {
-      const content = await IOUtils.readUTF8(path);
+      content = await IOUtils.readUTF8(path);
       const data = JSON.parse(content);
       if (data && typeof data.boostName === "string" && data.boostName.trim()) {
         data.boostName = data.boostName.trim();
@@ -683,10 +694,10 @@
           hash: boostDataHash(data),
         });
       } else {
-        fileState.set(path, { signature, error: true });
+        fileState.set(path, { signature, error: true, rawHash: hashString(content) });
       }
     } catch (e) {
-      fileState.set(path, { signature, error: true });
+      fileState.set(path, { signature, error: true, rawHash: hashString(content) });
     }
   }
 
@@ -860,7 +871,7 @@
   async function verifySamples(seen, debounceMs) {
     const paths = Array.from(seen).filter(path => {
       const state = fileState.get(path);
-      return state && !state.error && !pending.has(path);
+      return state && !pending.has(path);
     });
     if (!paths.length) {
       return;
@@ -873,13 +884,25 @@
     for (let i = 0; i < sampleSize; i++) {
       const path = paths[(verifyCursor + i) % paths.length];
       const state = fileState.get(path);
-      if (!state || state.error || pending.has(path)) {
+      if (!state || pending.has(path)) {
         continue;
       }
       try {
         const content = await IOUtils.readUTF8(path);
+        if (state.error) {
+          const rawHash = hashString(content);
+          if (rawHash !== state.rawHash) {
+            const stat = await IOUtils.stat(path);
+            pending.set(path, {
+              signature: signatureOf(stat),
+              since: Date.now() - debounceMs,
+            });
+            log(`Content verification detected recovery of ${path}`);
+          }
+          continue;
+        }
         const data = JSON.parse(content);
-        if (!data || typeof data.boostName !== "string") {
+        if (!data || typeof data.boostName !== "string" || !data.boostName.trim()) {
           continue;
         }
         const hash = boostDataHash(data);
@@ -1008,6 +1031,7 @@
         globalApplied.clear();
         globalTemplate = null;
         globalTemplateHash = "";
+        try { Services.prefs.setStringPref(P_GLOBAL_SOURCE, ""); } catch (e) {}
         applyGlobalToOpenTabs();
       }
     },
