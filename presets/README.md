@@ -1,51 +1,61 @@
-# Zen Boost color presets
+# Zen Boost presets
 
-Twenty color presets plus **Classic**, which restores Zen's built-in default Boost appearance using the exact default values from Zen's Boost manager.
+The gallery contains **10 popular theme styles** and **20 individual color presets**. They are bundled in the Sine mod and appear in the native Zen Boost editor under two sections: **Popular themes** and **Colors**.
 
-## Presets
+## Popular themes
 
-| Preset | Color family | Preview |
+| Preset | Style direction | Swatch |
 | --- | --- | --- |
-| **Classic** | Zen default | Native reset values |
-| **Crimson** | Red | `#e23636` |
-| **Ember** | Orange | `#e27b36` |
-| **Solar** | Yellow | `#e3c23e` |
-| **Forest** | Green | `#2ee12e` |
-| **Lagoon** | Teal | `#36e2c6` |
-| **Glacier** | Cyan | `#42c9e4` |
-| **Ocean** | Blue | `#367ee2` |
-| **Twilight** | Indigo | `#2e2ee1` |
-| **Amethyst** | Purple | `#8c36e2` |
-| **Blossom** | Pink | `#e546b0` |
-| **Rosé** | Rose | `#e44273` |
-| **Graphite** | Gray | `#888888` |
-| **Mocha** | Brown | `#b47844` |
-| **Spearmint** | Mint | `#60dd9f` |
-| **Citrus** | Lime | `#a3e546` |
-| **Fuchsia** | Magenta | `#e236e2` |
-| **Coral** | Coral | `#dc7358` |
-| **Porcelain** | White | `#f1f1f1` |
-| **Obsidian** | Black | `#303030` |
-| **Dune** | Sand | `#c8bca8` |
+| Catppuccin Mocha | Soft lavender / mauve | `#cba6f7` |
+| Tokyo Night | Cool electric blue | `#7aa2f7` |
+| Nord | Arctic blue / cyan | `#88c0d0` |
+| Dracula | Purple / magenta | `#bd93f9` |
+| Gruvbox Dark | Warm amber | `#fabd2f` |
+| Rosé Pine | Muted rose | `#ebbcba` |
+| Solarized Dark | Teal / cyan | `#2aa198` |
+| One Dark | Cool blue | `#61afef` |
+| Kanagawa | Muted indigo | `#7e9cd8` |
+| Everforest | Soft leafy green | `#a7c080` |
 
-## Use a preset
+## Individual colors
 
-1. Choose a JSON file from this folder and copy it into your Zen Boost Sync watch folder (by default, `~/.config/zen-boosts/`).
-2. Open the target website in Zen and create or activate a Boost named **exactly** like the file's `boostName` (for example, `Lagoon`).
-3. Zen Boost Sync detects the file and applies its native color settings. The Boost remains editable in Zen's editor.
-4. To use the same preset across sites, set **Apply this Boost to every site** in Zen Boost Sync settings to the same name. Create the named source Boost first.
+| Preset | Color family |
+| --- | --- |
+| Amethyst | Purple |
+| Blossom | Pink |
+| Citrus | Lime |
+| Coral | Coral |
+| Crimson | Red |
+| Dune | Sand |
+| Ember | Orange |
+| Forest | Green |
+| Fuchsia | Magenta |
+| Glacier | Cyan |
+| Graphite | Gray |
+| Lagoon | Teal |
+| Mocha | Brown |
+| Obsidian | Black |
+| Ocean | Blue |
+| Porcelain | White |
+| Rosé | Rose |
+| Solar | Yellow |
+| Spearmint | Mint |
+| Twilight | Indigo |
 
-**Classic** is the exception to the color presets: it intentionally keeps Zen's default color boost disabled and uses Zen's native default hue, positions, brightness, saturation and contrast. Use it as a reset-style baseline.
+## What these presets do
 
-These files intentionally omit `domains`: name matching only updates active Boosts with the matching name. For a new site with no Boost yet, create the named Boost in Zen first, or add an explicit `domains` list containing the exact hostname(s) you want the file to create.
+These are **Zen Boost color-style interpretations**, not complete theme ports. Zen's native Boost color controls expose a hue direction, two picker positions, brightness, saturation and contrast; they do not provide a complete palette or a CSS theme engine. Each preset therefore translates the recognizable color direction and overall tone into those native controls. It does not install the upstream theme's full set of colors, CSS variables, fonts or UI styling.
 
-## What the presets change
+Applying a preset changes only color-related Boost fields. It preserves the current Boost name, custom CSS, fonts, text case, size and selectors. All presets are fixed-color styles; automatic theme switching and smart invert remain off.
 
-- Zen's native hue, saturation, brightness and contrast controls.
-- Primary and secondary picker positions are aligned with the stored hue and distance.
-- Fonts, text case, zoom, zap/focus selectors and custom CSS stay at Zen defaults.
-- No website-specific CSS or domain restrictions are included.
+## Use a preset as a file
+
+1. Copy a JSON file from either `presets/themes/` or `presets/colors/` into your Zen Boost Sync watch folder (by default, `~/.config/zen-boosts/`).
+2. Open the target website in Zen and create or activate a Boost with the exact `boostName` from the file.
+3. Zen Boost Sync applies the matching native color settings.
+
+The source files intentionally omit `domains`: name matching only updates active Boosts with the matching name. For a new site with no Boost yet, create the named Boost in Zen first, or add an explicit `domains` list containing the exact hostname(s) you want the file to create.
 
 ## Customization
 
-Copy a preset under a new filename, change `boostName` to a unique name, and edit its native Boost values. Keep the file in a watched folder. When changing the hue or picker distance manually, keep `dotPos` and `secondaryDotPos` aligned with `dotAngleDeg`, `dotDistance` and `secondaryDotAngleDegDelta`.
+Copy a preset under a new filename, give it a unique `boostName`, and adjust the native Boost fields. Keep the file in a watched folder.

@@ -1,0 +1,27 @@
+{
+  "boostName": "Rosé Pine",
+  "dotAngleDeg": 350,
+  "dotPos": {
+    "x": 0.7167,
+    "y": 0.4618
+  },
+  "dotDistance": 0.22,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.6556,
+    "y": 0.6556
+  },
+  "brightness": 0.6,
+  "saturation": 0.3,
+  "contrast": 0.56,
+  "fontFamily": "",
+  "enableColorBoost": true,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}

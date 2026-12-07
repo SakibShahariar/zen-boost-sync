@@ -1,0 +1,27 @@
+{
+  "boostName": "Solarized Dark",
+  "dotAngleDeg": 175,
+  "dotPos": {
+    "x": 0.2808,
+    "y": 0.5192
+  },
+  "dotDistance": 0.26,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.3586,
+    "y": 0.3315
+  },
+  "brightness": 0.4,
+  "saturation": 0.3,
+  "contrast": 0.56,
+  "fontFamily": "",
+  "enableColorBoost": true,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}

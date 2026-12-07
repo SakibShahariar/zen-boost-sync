@@ -1,0 +1,27 @@
+{
+  "boostName": "Kanagawa",
+  "dotAngleDeg": 224,
+  "dotPos": {
+    "x": 0.3417,
+    "y": 0.3472
+  },
+  "dotDistance": 0.28,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.5344,
+    "y": 0.2827
+  },
+  "brightness": 0.48,
+  "saturation": 0.3,
+  "contrast": 0.6,
+  "fontFamily": "",
+  "enableColorBoost": true,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}

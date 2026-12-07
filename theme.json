@@ -1,11 +1,11 @@
 {
   "id": "zen-boost-sync",
   "name": "Zen Boost Sync",
-  "description": "Keeps Boost JSON files in sync with Zen and adds a built-in gallery of 21 color presets to the native Boost editor.",
+  "description": "Keeps Boost JSON files in sync with Zen and adds 10 popular theme styles plus 20 color presets to the native Boost editor.",
   "homepage": "https://github.com/SakibShahariar/zen-boost-sync",
   "readme": "https://raw.githubusercontent.com/SakibShahariar/zen-boost-sync/main/README.md",
   "author": "Sakib Shahariar",
-  "version": "2.4.2",
+  "version": "2.5.0",
   "tags": [
     "Boosts",
     "Developer",
@@ -35,5 +35,5 @@
     "zen"
   ],
   "createdAt": "2026-05-26",
-  "updatedAt": "2026-12-07T14:11:00Z"
+  "updatedAt": "2026-12-07T14:22:24Z"
 }

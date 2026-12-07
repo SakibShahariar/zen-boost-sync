@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 2.5.0 — popular theme styles
+
+- Add 10 popular theme-inspired styles: Catppuccin Mocha, Tokyo Night, Nord, Dracula, Gruvbox Dark, Rosé Pine, Solarized Dark, One Dark, Kanagawa and Everforest.
+- Split the gallery into searchable Popular themes and Colors sections with palette-accurate accent swatches.
+- Remove the misleading Classic reset entry; Zen's default reset is not a popular third-party theme.
+- Clarify that these are native Boost color interpretations, not complete theme ports.
+- Expand automated source-to-gallery parity checks to all 30 presets.
+
 ## 2.4.2 — gallery interaction polish
 
 - Keep the gallery open after applying a preset so the confirmation remains visible and another preset can be selected.

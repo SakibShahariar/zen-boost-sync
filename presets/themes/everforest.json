@@ -1,21 +1,21 @@
 {
-  "boostName": "Classic",
-  "dotAngleDeg": 131.61,
+  "boostName": "Everforest",
+  "dotAngleDeg": 88,
   "dotPos": {
-    "x": 0.76,
-    "y": 0.66
+    "x": 0.5077,
+    "y": 0.7199
   },
-  "dotDistance": 0.91,
+  "dotDistance": 0.24,
   "secondaryDotAngleDegDelta": 55,
   "secondaryDotPos": {
-    "x": 0.5,
-    "y": 0.81
+    "x": 0.3243,
+    "y": 0.6324
   },
-  "brightness": 0.5,
-  "saturation": 0.5,
-  "contrast": 0.75,
+  "brightness": 0.4,
+  "saturation": 0.3,
+  "contrast": 0.56,
   "fontFamily": "",
-  "enableColorBoost": false,
+  "enableColorBoost": true,
   "smartInvert": false,
   "autoTheme": false,
   "textCaseOverride": "none",

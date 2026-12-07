@@ -47,23 +47,21 @@ Once Zen has finished loading its Boosts, the mod reads every watched file and a
 
 ---
 
-## Built-in color gallery
+## Built-in theme and color gallery
 
-The native Zen Boost editor now has a **Color presets** button. Open any site's Boost editor, choose a preset from the searchable gallery, and its color settings are applied immediately to the Boost you're editing.
+The native Zen Boost editor has a searchable **Color presets** gallery with two sections:
 
-- Includes **21 presets**: Classic plus 20 named colors.
-- Each preset has a color swatch and searchable name.
-- Applying a preset changes only Zen's color controls. It preserves the current Boost name, custom CSS, fonts, text case, size, and zap/focus selectors.
-- **Classic** restores Zen's native default color settings.
-- Changes use Zen's own Boost editor data and save through Zen's normal editor lifecycle. Close the editor to persist the change.
-- Presets are bundled with the Sine mod, so no manual JSON copying is required for the gallery.
+- **Popular themes:** Catppuccin Mocha, Tokyo Night, Nord, Dracula, Gruvbox Dark, Rosé Pine, Solarized Dark, One Dark, Kanagawa and Everforest.
+- **Colors:** 20 individual color families, including Crimson, Lagoon, Ocean, Graphite and Dune.
 
-The JSON source files remain available in [presets/colors](presets/colors) for file-based workflows and the hot-reload watcher. See [preset documentation](presets/README.md).
+Each entry has a swatch and applies its Zen Boost color controls to the Boost currently being edited. It preserves the Boost name, custom CSS, fonts, text case, size and zap/focus selectors. Presets are bundled with Sine, so no manual JSON copying is needed.
 
-Preset names: Classic, Crimson, Ember, Solar, Forest, Lagoon, Glacier, Ocean, Twilight, Amethyst, Blossom, Rosé, Graphite, Mocha, Spearmint, Citrus, Fuchsia, Coral, Porcelain, Obsidian and Dune.
+**Important:** these are color-style interpretations built from Zen's native Boost hue, saturation, brightness and contrast controls. They are not complete reproductions of each theme's full editor palette or CSS. For example, Catppuccin Mocha's lavender accent is used as the color direction; the preset does not install the entire Catppuccin palette.
+
+The JSON source files remain available in [presets/themes](presets/themes) and [presets/colors](presets/colors) for file-based workflows and the hot-reload watcher. See [preset documentation](presets/README.md).
 
 ---
-
+ 
 ## Installation
 
 1. In Zen, go to **Settings → Sine Mods**, open the Sine settings (gear icon), and enable:

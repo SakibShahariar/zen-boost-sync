@@ -1,0 +1,27 @@
+{
+  "boostName": "Gruvbox Dark",
+  "dotAngleDeg": 43,
+  "dotPos": {
+    "x": 0.6609,
+    "y": 0.65
+  },
+  "dotDistance": 0.34,
+  "secondaryDotAngleDegDelta": 55,
+  "secondaryDotPos": {
+    "x": 0.4694,
+    "y": 0.7179
+  },
+  "brightness": 0.42,
+  "saturation": 0.3,
+  "contrast": 0.58,
+  "fontFamily": "",
+  "enableColorBoost": true,
+  "smartInvert": false,
+  "autoTheme": false,
+  "textCaseOverride": "none",
+  "sizeOverride": 1,
+  "zapSelectors": [],
+  "focusSelectors": [],
+  "customCSS": "",
+  "changeWasMade": true
+}
