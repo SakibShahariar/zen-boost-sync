@@ -37,7 +37,7 @@ for (const { collection, file, data } of sourcePresets) {
   names.add(data.boostName);
   const expected = Object.fromEntries(fields.map(key => [key, data[key]]));
   const embedded = bundled.find(item => item.boostName === data.boostName);
-  assert.ok(embedded, file + ": preset missing from bundled gallery");
+  assert.ok(embedded, file + ": preset missing from global preset bundle");
   assert.equal(embedded.collection, collection, file + ": correct global preset section");
   assert.match(embedded.swatch, /^#[0-9a-f]{6}$/i, file + ": valid swatch");
   assert.deepEqual(Object.fromEntries(fields.map(key => [key, embedded[key]])), expected,
