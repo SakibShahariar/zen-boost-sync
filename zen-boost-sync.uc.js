@@ -264,7 +264,30 @@
     return JSON.parse(JSON.stringify(data));
   }
 
-  /** Finds the named Boost already stored in Zen and snapshots its data. */
+  function readGlobalSourceIdentity() {
+    try {
+      const value = JSON.parse(getString(P_GLOBAL_SOURCE, ""));
+      return value && value.name === getGlobalName() &&
+        typeof value.domain === "string" && typeof value.id === "string"
+        ? value
+        : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeGlobalSourceIdentity(domain, id, name) {
+    try {
+      Services.prefs.setStringPref(
+        P_GLOBAL_SOURCE,
+        JSON.stringify({ domain, id: String(id), name })
+      );
+    } catch (e) {
+      warn("Could not persist the global Boost source identity:", e);
+    }
+  }
+
+  /** Finds only the original named Boost; generated clones are never promoted. */
   function refreshGlobalTemplate() {
     const name = getGlobalName();
     if (!name) {
@@ -272,40 +295,49 @@
       globalTemplateHash = "";
       return null;
     }
+
+    let source = readGlobalSourceIdentity();
     let anyBoosts = false;
-    for (const domainEntry of gZenBoostsManager.registeredDomains.values()) {
-      for (const boostEntry of domainEntry.boostEntries?.values() || []) {
+    let selected = null;
+    for (const [domain, domainEntry] of gZenBoostsManager.registeredDomains) {
+      for (const [id, boostEntry] of domainEntry.boostEntries?.entries() || []) {
         const data = boostEntry.boostData;
-        if (data) {
-          anyBoosts = true;
-        }
-        if (data && data.boostName === name) {
-          const hash = boostDataHash(data);
-          if (hash !== globalTemplateHash) {
-            globalTemplateHash = hash;
-            globalTemplate = cloneBoostData(data);
-            // The source Boost changed (e.g. your theme generator updated it): push the
-            // new data to every site that is already using it.
-            for (const host of globalApplied.keys()) {
-              applyGlobalToHost(host, globalTemplate, true);
-            }
-          } else if (!globalTemplate) {
-            globalTemplate = cloneBoostData(data);
+        if (data) anyBoosts = true;
+        if (!data || data.boostName !== name) continue;
+        if (source) {
+          if (source.domain === domain && source.id === String(id)) {
+            selected = data;
+            break;
           }
-          return globalTemplate;
+        } else {
+          // Pin the first existing source before creating any clones. Its
+          // identity survives navigation and restarts, unlike its display name.
+          source = { domain, id: String(id), name };
+          writeGlobalSourceIdentity(domain, id, name);
+          selected = data;
+          break;
         }
       }
+      if (selected) break;
     }
+
+    if (selected) {
+      const hash = boostDataHash(selected);
+      if (hash !== globalTemplateHash) {
+        globalTemplateHash = hash;
+        globalTemplate = cloneBoostData(selected);
+        for (const host of globalApplied.keys()) {
+          if (host !== source.domain) applyGlobalToHost(host, globalTemplate, true);
+        }
+      } else if (!globalTemplate) {
+        globalTemplate = cloneBoostData(selected);
+      }
+      return globalTemplate;
+    }
+
     if (anyBoosts) {
-      // Zen has Boosts loaded, but none with the configured name: the source
-      // was deleted or renamed. Drop the cached template instead of cloning
-      // a Boost that no longer exists for the rest of the session. (When no
-      // Boosts are registered at all, Zen may still be loading, so the
-      // cache is kept for that race.)
       if (globalTemplate) {
-        log(
-          `Global boost "${name}" no longer exists; dropping the cached template.`
-        );
+        log(`Configured global Boost source "${name}" is missing; refusing to adopt a generated clone.`);
       }
       globalTemplate = null;
       globalTemplateHash = "";
