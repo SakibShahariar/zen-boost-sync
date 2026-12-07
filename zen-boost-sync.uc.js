@@ -821,7 +821,9 @@
 
     try {
       // getChildren() failing means the folder is missing or unreadable.
-      const children = await IOUtils.getChildren(dirPath);
+      const children = (await IOUtils.getChildren(dirPath)).sort((a, b) =>
+        a.localeCompare(b)
+      );
       warnedFolders.delete(dirPath);
       for (const child of children) {
         let stat;
@@ -976,7 +978,9 @@
       tickCount++;
       await verifySamples(seen, debounceMs);
 
-      for (const [path, item] of Array.from(pending)) {
+      for (const [path, item] of Array.from(pending).sort(([a], [b]) =>
+        a.localeCompare(b)
+      )) {
         if (!seen.has(path)) {
           pending.delete(path);
           continue;
@@ -1008,9 +1012,10 @@
   const prefObserver = {
     observe(subject, topic) {
       if (
-        topic !== LEGACY_PATH_PREF &&
-        topic !== P_FOLDERS &&
-        !topic.startsWith(PREFIX)
+        topic === P_GLOBAL_SOURCE ||
+        (topic !== LEGACY_PATH_PREF &&
+          topic !== P_FOLDERS &&
+          !topic.startsWith(PREFIX))
       ) {
         return;
       }
@@ -1115,6 +1120,7 @@
     tick,
     stop,
     applyGlobalToHost: host => applyGlobalToHost(host, refreshGlobalTemplate()),
+    verifyPath: async path => verifySamples(new Set([path]), 0),
     snapshot: () => ({
       files: Array.from(fileState.keys()),
       pending: Array.from(pending.keys()),
