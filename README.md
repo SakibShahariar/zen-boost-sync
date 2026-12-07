@@ -47,14 +47,14 @@ Once Zen has finished loading its Boosts, the mod reads every watched file and a
 
 ---
 
-## Global theme and color presets
+## Global Boost theme and color presets
 
 Choose a preset directly in **Settings → Sine Mods → Zen Boost Sync → Global theme**. The selector includes:
 
 - **Popular themes:** Catppuccin Mocha, Tokyo Night, Nord, Dracula, Gruvbox Dark, Rosé Pine, Solarized Dark, One Dark, Kanagawa and Everforest.
 - **Colors:** 20 individual color families, including Crimson, Lagoon, Ocean, Graphite and Dune.
 
-Selecting a preset applies it globally to every website: open tabs are updated immediately, and newly visited websites receive it automatically. You do not need to create or export a Boost first. The mod creates a shared-named Boost on each site and reuses it on later visits.
+Selecting a preset applies its Zen Boost color controls to every website: open tabs are updated immediately, and newly visited websites receive it automatically. You do not need to create or export a Boost first. The mod creates a named Boost on each site and reuses it on later visits. This affects webpage rendering only; it does **not** change Zen's toolbar, sidebar, or other browser chrome, and it does not override Matugen's browser UI CSS or GTK theme.
 
 The preset changes only Zen's color controls. It preserves each site's existing custom CSS, fonts, text case, size and selectors. These are color-style interpretations using Zen's native Boost controls, not full ports of each upstream theme's complete palette or CSS.
 
