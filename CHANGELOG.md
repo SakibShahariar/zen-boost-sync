@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.3 — safety and reliability
+
+- Pin the global Boost source by domain and internal ID so generated clones cannot be promoted after the original is deleted or renamed (#7).
+- Treat explicitly supplied `domains` / `domain` as authoritative; invalid or empty target lists no longer fall back to name matching (#9).
+- Retry invalid files when their raw content changes, even if size and modification time remain unchanged (#10).
+- Make same-tick conflicting file application deterministic by processing paths in lexical order.
+- Expand regression coverage for watcher lifecycle, startup races, multiple folders, recursive scans, transient read failures, and target conflicts (#8).
+- Add GitHub Actions coverage for the Node regression harness on pushes and pull requests (#11).
+
 ## 2.3.2 — QA fixes
 
 - Fix reverting a Boost file to a previously applied value being silently ignored (#1): dedup now compares against each target's current data.
