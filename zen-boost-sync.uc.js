@@ -1120,13 +1120,21 @@
     delete gZenBoostsManager.__zenBoostSync;
   }
 
-  // Small diagnostic/testing surface. Safe to leave in production builds.
+  // Small diagnostic surface. Test-only hooks are absent from normal Zen runs.
+  const testHooks = globalThis.__ZEN_BOOST_SYNC_MANUAL_TICKS
+    ? {
+        verifyPath: async path => verifySamples(new Set([path]), 0),
+        runStartupSync: async () => {
+          startupSyncPending = true;
+          return startupSync();
+        },
+      }
+    : {};
   gZenBoostsManager.__zenBoostSync = {
     tick,
     stop,
     applyGlobalToHost: host => applyGlobalToHost(host, refreshGlobalTemplate()),
-    verifyPath: async path => verifySamples(new Set([path]), 0),
-    runStartupSync: async () => { startupSyncPending = true; return startupSync(); },
+    ...testHooks,
     snapshot: () => ({
       files: Array.from(fileState.keys()),
       pending: Array.from(pending.keys()),
