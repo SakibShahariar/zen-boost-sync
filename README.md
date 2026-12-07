@@ -28,13 +28,13 @@ Zen Browser "Boosts" are per-site visual overrides (colors, CSS, sliders, etc.).
 }
 ```
 
-Only active Boosts are touched. A file with no matching site is kept and retried periodically, so you can edit a Boost file before applying a Boost to that site. The old behavior of applying a file to whatever tab was focused (even when names differed) was removed — it could silently put the wrong Boost on the wrong site.
+Only active Boosts are touched. A file with no matching site is kept and retried periodically, so you can edit a Boost file before applying a Boost to that site. If `domains` or `domain` is present, that explicit target configuration is authoritative: an empty list or a list with no valid hostnames applies nowhere and never falls back to name matching. Invalid entries are reported; valid entries in a mixed list are still used. The old behavior of applying a file to whatever tab was focused (even when names differed) was removed — it could silently put the wrong Boost on the wrong site.
 
 **Brand-new sites:** include `domains` (or `domain`) in the file. If that site has no Boost yet, the mod creates and activates one for it immediately, so newly opened tabs follow the color without restarting Zen. Name-only files can only update Boosts that already exist — there is no reliable way to infer a site from a name.
 
 ### One Boost on every site
 
-Set **Apply this Boost to every site** in the Sine settings to the name of an existing Boost (off by default). Create the Boost first with Zen's built-in Boost editor: open a site, create/apply a Boost, give it a name, and optionally use **Export Boost** to save a JSON copy into a watched folder. The mod snapshots that Boost's data and:
+Set **Apply this Boost to every site** in the Sine settings to the name of an existing Boost (off by default). Create the Boost first with Zen's built-in Boost editor: open a site, create/apply a Boost, give it a name, and optionally use **Export Boost** to save a JSON copy into a watched folder. The mod records the original source Boost's domain and internal ID, so a generated clone is never silently promoted if the original is deleted or renamed. The mod snapshots that Boost's data and:
 - copies it to any http(s) site you open — including tabs already open when Zen starts;
 - re-applies the new colors to every site using it when the source Boost changes (for example after your theme generator updates it);
 - skips sites that already have the same data, so navigation doesn't cause constant writes.
@@ -98,13 +98,13 @@ Notes:
 
 ## Development
 
-Run the local test harness (Node 18+):
+Run the local test harness (Node 18+). GitHub Actions runs the same harness on pushes and pull requests targeting `main`:
 
 ```bash
 node tests/harness.mjs
 ```
 
-It stubs the Gecko globals, loads `zen-boost-sync.uc.js`, and checks initial discovery, name matching, explicit domains, atomic saves, invalid JSON, duplicate-content detection, and overlapping-tick safety.
+It stubs the Gecko globals, loads `zen-boost-sync.uc.js`, and checks initial discovery, name matching, explicit-domain safety, global source identity, invalid-file recovery, atomic saves, duplicate-content detection, watcher lifecycle, multi-folder recursive scans, startup races, and deterministic conflict handling.
 
 ---
 
