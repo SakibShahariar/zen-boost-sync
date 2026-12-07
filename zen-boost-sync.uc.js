@@ -1121,6 +1121,7 @@
     stop,
     applyGlobalToHost: host => applyGlobalToHost(host, refreshGlobalTemplate()),
     verifyPath: async path => verifySamples(new Set([path]), 0),
+    runStartupSync: async () => { startupSyncPending = true; return startupSync(); },
     snapshot: () => ({
       files: Array.from(fileState.keys()),
       pending: Array.from(pending.keys()),
