@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.4.1 — preset gallery validation fix
+
+- Correct two bundled preset field names so Lagoon and Mocha match their JSON source files.
+
 ## 2.4.0 — built-in color preset gallery
 
 - Add a searchable, swatch-based gallery directly to Zen's native Boost editor.
