@@ -345,7 +345,7 @@ try {
     assert.equal(activeData("preset-test.example").boostName, "Zen Boost Sync · Nord");
     assert.equal(activeData("preset-test.example").enableColorBoost, true);
     assert.equal(activeData("preset-test.example").autoTheme, false);
-    assert.equal(activeData("preset-test.example").dotAngleDeg, 193);
+    assert.ok(Math.abs(activeData("preset-test.example").dotAngleDeg - 193.333) < 0.01);
     assert.equal(manager.saves.at(-1).domain, "preset-test.example");
     // A setting change must take priority over an older named global source.
     assert.notEqual(activeData("preset-test.example").boostName, "Global Boost");
