@@ -1,19 +1,19 @@
 {
   "boostName": "Tokyo Night",
-  "dotAngleDeg": 221,
+  "dotAngleDeg": 220.8,
   "dotPos": {
-    "x": 0.334,
-    "y": 0.3557
+    "x": 0.3323,
+    "y": 0.7814
   },
-  "dotDistance": 0.3,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": 35.297,
   "secondaryDotPos": {
-    "x": 0.523,
-    "y": 0.2812
+    "x": 0.2005,
+    "y": 0.6327
   },
-  "brightness": 0.46,
-  "saturation": 0.3,
-  "contrast": 0.6,
+  "brightness": 0.6928,
+  "saturation": 0.1135,
+  "contrast": 0.66,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#7aa2f7",
+    "secondary": "#bb9af7",
+    "tintStrength": 0.34
+  }
 }

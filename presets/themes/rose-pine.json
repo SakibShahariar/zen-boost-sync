@@ -1,19 +1,19 @@
 {
   "boostName": "Rosé Pine",
-  "dotAngleDeg": 350,
+  "dotAngleDeg": 267.188,
   "dotPos": {
-    "x": 0.7167,
-    "y": 0.4618
+    "x": 0.1806,
+    "y": 0.5726
   },
-  "dotDistance": 0.22,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": -95.436,
   "secondaryDotPos": {
-    "x": 0.6556,
-    "y": 0.6556
+    "x": 0.6026,
+    "y": 0.8111
   },
-  "brightness": 0.6,
-  "saturation": 0.3,
-  "contrast": 0.56,
+  "brightness": 0.756,
+  "saturation": 0.4286,
+  "contrast": 0.68,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#c4a7e7",
+    "secondary": "#9ccfd8",
+    "tintStrength": 0.32
+  }
 }

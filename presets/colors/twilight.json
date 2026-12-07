@@ -2,18 +2,18 @@
   "boostName": "Twilight",
   "dotAngleDeg": 240,
   "dotPos": {
-    "x": 0.2906,
-    "y": 0.6757
+    "x": 0.249,
+    "y": 0.7106
   },
-  "dotDistance": 0.82,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": -160.642,
   "secondaryDotPos": {
-    "x": 0.236,
-    "y": 0.4293
+    "x": 0.8066,
+    "y": 0.3845
   },
-  "brightness": 0.48,
-  "saturation": 0.25,
-  "contrast": 0.55,
+  "brightness": 0.4793,
+  "saturation": 0.251,
+  "contrast": 0.7,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#2e2ee1",
+    "secondary": "#e1e12e",
+    "tintStrength": 0.3
+  }
 }

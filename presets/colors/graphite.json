@@ -2,18 +2,18 @@
   "boostName": "Graphite",
   "dotAngleDeg": 0,
   "dotPos": {
-    "x": 0.5,
-    "y": 0.5
+    "x": 0.4912,
+    "y": 0.4504
   },
-  "dotDistance": 0,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.12,
+  "secondaryDotAngleDegDelta": 0,
   "secondaryDotPos": {
-    "x": 0.5,
-    "y": 0.5
+    "x": 0.4912,
+    "y": 0.4504
   },
-  "brightness": 0.48,
+  "brightness": 0.4815,
   "saturation": 1,
-  "contrast": 0.55,
+  "contrast": 0.82,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#888888",
+    "secondary": "#888888",
+    "tintStrength": 0.18
+  }
 }

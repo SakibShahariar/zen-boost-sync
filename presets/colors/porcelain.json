@@ -2,18 +2,18 @@
   "boostName": "Porcelain",
   "dotAngleDeg": 0,
   "dotPos": {
-    "x": 0.5,
-    "y": 0.5
+    "x": 0.4912,
+    "y": 0.4504
   },
-  "dotDistance": 0,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.12,
+  "secondaryDotAngleDegDelta": 0,
   "secondaryDotPos": {
-    "x": 0.5,
-    "y": 0.5
+    "x": 0.4912,
+    "y": 0.4504
   },
-  "brightness": 0.94,
+  "brightness": 0.939,
   "saturation": 1,
-  "contrast": 0.55,
+  "contrast": 0.84,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#f1f1f1",
+    "secondary": "#f1f1f1",
+    "tintStrength": 0.16
+  }
 }

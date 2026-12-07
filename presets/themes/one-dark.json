@@ -1,19 +1,19 @@
 {
   "boostName": "One Dark",
-  "dotAngleDeg": 207,
+  "dotAngleDeg": 207.042,
   "dotPos": {
-    "x": 0.304,
-    "y": 0.4001
+    "x": 0.404,
+    "y": 0.8132
   },
-  "dotDistance": 0.3,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": 72.91,
   "secondaryDotPos": {
-    "x": 0.4694,
-    "y": 0.2821
+    "x": 0.1724,
+    "y": 0.5003
   },
-  "brightness": 0.48,
-  "saturation": 0.3,
-  "contrast": 0.58,
+  "brightness": 0.6209,
+  "saturation": 0.1839,
+  "contrast": 0.66,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#61afef",
+    "secondary": "#c678dd",
+    "tintStrength": 0.34
+  }
 }

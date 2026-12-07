@@ -1,19 +1,19 @@
 {
   "boostName": "Gruvbox Dark",
-  "dotAngleDeg": 43,
+  "dotAngleDeg": 41.97,
   "dotPos": {
-    "x": 0.6609,
-    "y": 0.65
+    "x": 0.6735,
+    "y": 0.2221
   },
-  "dotDistance": 0.34,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": 86.782,
   "secondaryDotPos": {
-    "x": 0.4694,
-    "y": 0.7179
+    "x": 0.7872,
+    "y": 0.6576
   },
-  "brightness": 0.42,
-  "saturation": 0.3,
-  "contrast": 0.58,
+  "brightness": 0.5359,
+  "saturation": 0.0469,
+  "contrast": 0.68,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#fabd2f",
+    "secondary": "#83a598",
+    "tintStrength": 0.32
+  }
 }

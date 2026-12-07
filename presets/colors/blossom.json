@@ -2,18 +2,18 @@
   "boostName": "Blossom",
   "dotAngleDeg": 320,
   "dotPos": {
-    "x": 0.2906,
-    "y": 0.3243
+    "x": 0.249,
+    "y": 0.2894
   },
-  "dotDistance": 0.82,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": 166.183,
   "secondaryDotPos": {
-    "x": 0.5238,
-    "y": 0.2277
+    "x": 0.794,
+    "y": 0.6445
   },
-  "brightness": 0.54,
-  "saturation": 0.25,
-  "contrast": 0.55,
+  "brightness": 0.5403,
+  "saturation": 0.2464,
+  "contrast": 0.7,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#e546b0",
+    "secondary": "#46e57b",
+    "tintStrength": 0.3
+  }
 }

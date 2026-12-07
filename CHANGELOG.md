@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 2.7.0 — palette-derived Boost compiler
+
+- Replace hand-picked picker coordinates with explicit palette source colors for all 30 presets.
+- Derive Zen's base hue, brightness and saturation controls from each primary accent.
+- Calculate complementary rotation from primary and secondary palette colors in Oklab hue space, matching Zen's native filter model.
+- Tune tint strength per palette and handle neutral colors without arbitrary hue rotations.
+- Add regression coverage for palette compilation, neutral colors and source/runtime parity.
+
+
 ## 2.6.1 — preference listener fix
 
 - Read Gecko preference-change notifications from their actual preference-name argument, so changing Global Boost theme applies immediately.

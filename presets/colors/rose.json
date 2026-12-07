@@ -1,19 +1,19 @@
 {
   "boostName": "Rosé",
-  "dotAngleDeg": 342,
+  "dotAngleDeg": 341.852,
   "dotPos": {
-    "x": 0.3717,
-    "y": 0.2587
+    "x": 0.3455,
+    "y": 0.2111
   },
-  "dotDistance": 0.82,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": 161.077,
   "secondaryDotPos": {
-    "x": 0.6241,
-    "y": 0.2565
+    "x": 0.7399,
+    "y": 0.7231
   },
-  "brightness": 0.53,
+  "brightness": 0.5294,
   "saturation": 0.25,
-  "contrast": 0.55,
+  "contrast": 0.7,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#e44273",
+    "secondary": "#42e4b3",
+    "tintStrength": 0.3
+  }
 }

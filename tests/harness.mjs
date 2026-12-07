@@ -719,6 +719,28 @@ try {
     assert.equal(manager.saves.length, before);
   });
 
+
+  await check("palette compiler derives native Boost controls from source colors", async () => {
+    const presets = manager.__zenBoostSync.getGlobalPresets();
+    assert.equal(presets.length, 30);
+    const cat = presets.find(item => item.boostName === "Catppuccin Mocha");
+    assert.equal(cat.palette.accent, "#cba6f7");
+    assert.ok(cat.dotAngleDeg > 260 && cat.dotAngleDeg < 300);
+    assert.notEqual(cat.secondaryDotAngleDegDelta, 55);
+    assert.ok(cat.dotPos.x >= 0 && cat.dotPos.x <= 1);
+    assert.ok(cat.secondaryDotPos.y >= 0 && cat.secondaryDotPos.y <= 1);
+    const neutral = presets.find(item => item.boostName === "Graphite");
+    assert.equal(neutral.dotDistance, .12);
+    assert.equal(neutral.secondaryDotAngleDegDelta, 0);
+    assert.equal(neutral.saturation, 1);
+    assert.ok(presets.find(item => item.boostName === "Porcelain").brightness > .9);
+    assert.ok(presets.find(item => item.boostName === "Obsidian").brightness < .15);
+    for (const item of presets) {
+      for (const key of ["dotAngleDeg","secondaryDotAngleDegDelta","brightness","saturation","contrast"]) assert.ok(Number.isFinite(item[key]));
+      for (const key of ["brightness","saturation","contrast"]) assert.ok(item[key]>=0&&item[key]<=1);
+    }
+  });
+
   console.log(`\n${results.length} checks passed.`);
 } finally {
   manager.__zenBoostSync.stop();

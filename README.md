@@ -56,7 +56,7 @@ Choose a preset directly in **Settings → Sine Mods → Zen Boost Sync → Glob
 
 Selecting a preset applies its Zen Boost color controls to every website: open tabs are updated immediately, and newly visited websites receive it automatically. You do not need to create or export a Boost first. The mod creates a named Boost on each site and reuses it on later visits. This affects webpage rendering only; it does **not** change Zen's toolbar, sidebar, or other browser chrome, and it does not override Matugen's browser UI CSS or GTK theme.
 
-The preset changes only Zen's color controls. It preserves each site's existing custom CSS, fonts, text case, size and selectors. These are color-style interpretations using Zen's native Boost controls, not full ports of each upstream theme's complete palette or CSS.
+The preset changes only Zen's color controls. It preserves each site's existing custom CSS, fonts, text case, size and selectors. Each preset starts with explicit palette colors. The compiler derives Zen's native Boost hue, HSL brightness and saturation, and Oklab complementary hue rotation from those colors. This is a palette-derived duotone approximation, not a complete theme port.
 
 Choose **Off** to stop selecting a global preset and return to the optional **Apply this Boost to every site** setting. The latter continues to support an existing named Boost as its source. JSON source files remain available in [presets/themes](presets/themes) and [presets/colors](presets/colors) for file-based workflows.
 

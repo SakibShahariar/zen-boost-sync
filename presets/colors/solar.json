@@ -2,18 +2,18 @@
   "boostName": "Solar",
   "dotAngleDeg": 48,
   "dotPos": {
-    "x": 0.6683,
-    "y": 0.2846
+    "x": 0.7017,
+    "y": 0.2418
   },
-  "dotDistance": 0.82,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": 173.548,
   "secondaryDotPos": {
-    "x": 0.773,
-    "y": 0.5143
+    "x": 0.3286,
+    "y": 0.7792
   },
-  "brightness": 0.52,
-  "saturation": 0.25,
-  "contrast": 0.55,
+  "brightness": 0.5185,
+  "saturation": 0.2534,
+  "contrast": 0.7,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#e3c23e",
+    "secondary": "#3e5fe3",
+    "tintStrength": 0.3
+  }
 }

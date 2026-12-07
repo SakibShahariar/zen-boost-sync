@@ -1,19 +1,19 @@
 {
   "boostName": "Spearmint",
-  "dotAngleDeg": 150,
+  "dotAngleDeg": 150.24,
   "dotPos": {
-    "x": 0.6543,
-    "y": 0.6839
+    "x": 0.7095,
+    "y": 0.7518
   },
-  "dotDistance": 0.72,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": -167.26,
   "secondaryDotPos": {
-    "x": 0.4379,
-    "y": 0.7318
+    "x": 0.3512,
+    "y": 0.2082
   },
-  "brightness": 0.58,
-  "saturation": 0.35,
-  "contrast": 0.55,
+  "brightness": 0.5795,
+  "saturation": 0.3523,
+  "contrast": 0.7,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#60dd9f",
+    "secondary": "#dd609e",
+    "tintStrength": 0.3
+  }
 }

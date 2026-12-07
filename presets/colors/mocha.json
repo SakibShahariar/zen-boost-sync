@@ -1,19 +1,19 @@
 {
   "boostName": "Mocha",
-  "dotAngleDeg": 28,
+  "dotAngleDeg": 27.857,
   "dotPos": {
-    "x": 0.5567,
-    "y": 0.3256
+    "x": 0.6005,
+    "y": 0.1882
   },
-  "dotDistance": 0.55,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": -173.394,
   "secondaryDotPos": {
-    "x": 0.6753,
-    "y": 0.4464
+    "x": 0.3643,
+    "y": 0.7982
   },
-  "brightness": 0.43,
-  "saturation": 0.55,
-  "contrast": 0.55,
+  "brightness": 0.4292,
+  "saturation": 0.5484,
+  "contrast": 0.72,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#b47844",
+    "secondary": "#4480b4",
+    "tintStrength": 0.28
+  }
 }

@@ -2,18 +2,18 @@
   "boostName": "Fuchsia",
   "dotAngleDeg": 300,
   "dotPos": {
-    "x": 0.2432,
-    "y": 0.4065
+    "x": 0.1922,
+    "y": 0.388
   },
-  "dotDistance": 0.82,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": 174.709,
   "secondaryDotPos": {
-    "x": 0.4293,
-    "y": 0.236
+    "x": 0.8169,
+    "y": 0.5832
   },
-  "brightness": 0.5,
-  "saturation": 0.25,
-  "contrast": 0.55,
+  "brightness": 0.4989,
+  "saturation": 0.2522,
+  "contrast": 0.7,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#e236e2",
+    "secondary": "#36e236",
+    "tintStrength": 0.3
+  }
 }

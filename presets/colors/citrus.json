@@ -1,19 +1,19 @@
 {
   "boostName": "Citrus",
-  "dotAngleDeg": 85,
+  "dotAngleDeg": 84.906,
   "dotPos": {
-    "x": 0.764,
-    "y": 0.4293
+    "x": 0.8163,
+    "y": 0.4147
   },
-  "dotDistance": 0.82,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": 168.445,
   "secondaryDotPos": {
-    "x": 0.7094,
-    "y": 0.6757
+    "x": 0.2072,
+    "y": 0.6469
   },
-  "brightness": 0.54,
-  "saturation": 0.25,
-  "contrast": 0.55,
+  "brightness": 0.5403,
+  "saturation": 0.2464,
+  "contrast": 0.7,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#a3e546",
+    "secondary": "#8946e5",
+    "tintStrength": 0.3
+  }
 }

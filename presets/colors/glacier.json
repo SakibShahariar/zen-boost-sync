@@ -3,17 +3,17 @@
   "dotAngleDeg": 190,
   "dotPos": {
     "x": 0.5,
-    "y": 0.7733
+    "y": 0.8276
   },
-  "dotDistance": 0.82,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": 179.113,
   "secondaryDotPos": {
-    "x": 0.2761,
-    "y": 0.6568
+    "x": 0.4949,
+    "y": 0.1724
   },
-  "brightness": 0.53,
+  "brightness": 0.5294,
   "saturation": 0.25,
-  "contrast": 0.55,
+  "contrast": 0.7,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#42c9e4",
+    "secondary": "#e45d42",
+    "tintStrength": 0.3
+  }
 }

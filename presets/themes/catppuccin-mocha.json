@@ -1,19 +1,19 @@
 {
   "boostName": "Catppuccin Mocha",
-  "dotAngleDeg": 267,
+  "dotAngleDeg": 267.407,
   "dotPos": {
-    "x": 0.4885,
-    "y": 0.2803
+    "x": 0.1803,
+    "y": 0.5714
   },
-  "dotDistance": 0.34,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": -44.884,
   "secondaryDotPos": {
-    "x": 0.6734,
-    "y": 0.3646
+    "x": 0.3239,
+    "y": 0.7762
   },
-  "brightness": 0.58,
-  "saturation": 0.3,
-  "contrast": 0.62,
+  "brightness": 0.7887,
+  "saturation": 0.1649,
+  "contrast": 0.66,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#cba6f7",
+    "secondary": "#89b4fa",
+    "tintStrength": 0.34
+  }
 }

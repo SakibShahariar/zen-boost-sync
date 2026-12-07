@@ -1,19 +1,19 @@
 {
   "boostName": "Ember",
-  "dotAngleDeg": 24,
+  "dotAngleDeg": 24.07,
   "dotPos": {
-    "x": 0.5661,
-    "y": 0.2348
+    "x": 0.5796,
+    "y": 0.1822
   },
-  "dotDistance": 0.82,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": -168.365,
   "secondaryDotPos": {
-    "x": 0.7552,
-    "y": 0.402
+    "x": 0.3579,
+    "y": 0.7952
   },
-  "brightness": 0.5,
-  "saturation": 0.25,
-  "contrast": 0.55,
+  "brightness": 0.4989,
+  "saturation": 0.2522,
+  "contrast": 0.7,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#e27b36",
+    "secondary": "#369de2",
+    "tintStrength": 0.3
+  }
 }

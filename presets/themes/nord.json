@@ -1,19 +1,19 @@
 {
   "boostName": "Nord",
-  "dotAngleDeg": 193,
+  "dotAngleDeg": 193.333,
   "dotPos": {
-    "x": 0.2856,
-    "y": 0.4505
+    "x": 0.481,
+    "y": 0.827
   },
-  "dotDistance": 0.24,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": 31.218,
   "secondaryDotPos": {
-    "x": 0.4176,
-    "y": 0.296
+    "x": 0.3142,
+    "y": 0.7698
   },
-  "brightness": 0.54,
-  "saturation": 0.3,
-  "contrast": 0.58,
+  "brightness": 0.6383,
+  "saturation": 0.5663,
+  "contrast": 0.68,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#88c0d0",
+    "secondary": "#81a1c1",
+    "tintStrength": 0.32
+  }
 }

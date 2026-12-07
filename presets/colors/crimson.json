@@ -2,18 +2,18 @@
   "boostName": "Crimson",
   "dotAngleDeg": 0,
   "dotPos": {
-    "x": 0.4525,
-    "y": 0.2308
+    "x": 0.4431,
+    "y": 0.1774
   },
-  "dotDistance": 0.82,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": 168.749,
   "secondaryDotPos": {
-    "x": 0.6933,
-    "y": 0.3067
+    "x": 0.6187,
+    "y": 0.8053
   },
-  "brightness": 0.5,
-  "saturation": 0.25,
-  "contrast": 0.55,
+  "brightness": 0.4989,
+  "saturation": 0.2522,
+  "contrast": 0.7,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#e23636",
+    "secondary": "#36e2e2",
+    "tintStrength": 0.3
+  }
 }

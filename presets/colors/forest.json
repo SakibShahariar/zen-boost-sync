@@ -2,18 +2,18 @@
   "boostName": "Forest",
   "dotAngleDeg": 120,
   "dotPos": {
-    "x": 0.7568,
-    "y": 0.5935
+    "x": 0.8078,
+    "y": 0.612
   },
-  "dotDistance": 0.82,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": -174.569,
   "secondaryDotPos": {
-    "x": 0.5707,
-    "y": 0.764
+    "x": 0.2041,
+    "y": 0.3593
   },
-  "brightness": 0.48,
-  "saturation": 0.25,
-  "contrast": 0.55,
+  "brightness": 0.4793,
+  "saturation": 0.251,
+  "contrast": 0.7,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#2ee12e",
+    "secondary": "#e12ee1",
+    "tintStrength": 0.3
+  }
 }

@@ -1,19 +1,19 @@
 {
   "boostName": "Dracula",
-  "dotAngleDeg": 265,
+  "dotAngleDeg": 264.706,
   "dotPos": {
-    "x": 0.4808,
-    "y": 0.2808
+    "x": 0.184,
+    "y": 0.5864
   },
-  "dotDistance": 0.36,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": -89.037,
   "secondaryDotPos": {
-    "x": 0.6685,
-    "y": 0.3586
+    "x": 0.5811,
+    "y": 0.8174
   },
-  "brightness": 0.54,
-  "saturation": 0.3,
-  "contrast": 0.6,
+  "brightness": 0.7516,
+  "saturation": 0.1053,
+  "contrast": 0.66,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#bd93f9",
+    "secondary": "#8be9fd",
+    "tintStrength": 0.34
+  }
 }

@@ -11,7 +11,7 @@ The Sine mod settings expose **10 popular theme styles** and **20 individual col
 | Nord | Arctic blue / cyan | `#88c0d0` |
 | Dracula | Purple / magenta | `#bd93f9` |
 | Gruvbox Dark | Warm amber | `#fabd2f` |
-| Rosé Pine | Muted rose | `#ebbcba` |
+| Rosé Pine | Muted rose | `#c4a7e7` |
 | Solarized Dark | Teal / cyan | `#2aa198` |
 | One Dark | Cool blue | `#61afef` |
 | Kanagawa | Muted indigo | `#7e9cd8` |
@@ -44,7 +44,7 @@ The Sine mod settings expose **10 popular theme styles** and **20 individual col
 
 ## What these presets do
 
-These are **Zen Boost color-style interpretations**, not complete theme ports. Zen's native Boost color controls expose a hue direction, two picker positions, brightness, saturation and contrast; they do not provide a complete palette or a CSS theme engine. Each preset therefore translates the recognizable color direction and overall tone into those native controls. It does not install the upstream theme's full set of colors, CSS variables, fonts or UI styling.
+Each preset stores real palette hex colors (`palette.accent` and `palette.secondary`) plus a target tint strength. The compiler derives the base hue from the accent's HSL hue, maps HSL lightness and saturation to Zen's sliders, and calculates complementary rotation from the two colors' Oklab hue angles. Picker positions are generated from the compiled hue and rotation, not hand-picked coordinates. It does not install the upstream theme's full set of colors, CSS variables, fonts or UI styling.
 
 Applying a global preset changes only color-related Boost fields. It preserves each site's existing custom CSS, fonts, text case, size and selectors. All presets are fixed-color styles; automatic theme switching and smart invert remain off.
 

@@ -1,19 +1,19 @@
 {
   "boostName": "Coral",
-  "dotAngleDeg": 12,
+  "dotAngleDeg": 12.273,
   "dotPos": {
-    "x": 0.5084,
-    "y": 0.2601
+    "x": 0.513,
+    "y": 0.1727
   },
-  "dotDistance": 0.72,
-  "secondaryDotAngleDegDelta": 55,
+  "dotDistance": 0.78,
+  "secondaryDotAngleDegDelta": -178.123,
   "secondaryDotPos": {
-    "x": 0.7013,
-    "y": 0.3693
+    "x": 0.4763,
+    "y": 0.8267
   },
-  "brightness": 0.56,
-  "saturation": 0.35,
-  "contrast": 0.55,
+  "brightness": 0.5599,
+  "saturation": 0.3465,
+  "contrast": 0.7,
   "fontFamily": "",
   "enableColorBoost": true,
   "smartInvert": false,
@@ -23,5 +23,10 @@
   "zapSelectors": [],
   "focusSelectors": [],
   "customCSS": "",
-  "changeWasMade": true
+  "changeWasMade": true,
+  "palette": {
+    "accent": "#dc7358",
+    "secondary": "#58c1dc",
+    "tintStrength": 0.3
+  }
 }
