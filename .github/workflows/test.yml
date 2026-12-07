@@ -22,7 +22,7 @@ jobs:
           node-version: 22
       - name: Run watcher regression harness
         run: node tests/harness.mjs
-      - name: Validate preset source and bundled gallery
+      - name: Validate preset source and global settings
         run: node tests/presets.mjs
-      - name: Check gallery script syntax
-        run: node --check zen-boost-presets.uc.js
+      - name: Check global preset script syntax
+        run: node --check zen-boost-sync.uc.js
