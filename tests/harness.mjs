@@ -607,6 +607,64 @@ try {
     await tick();
   });
 
+
+  await check("missing boostName validation recovers after the JSON is corrected", async () => {
+    await IOUtils.writeUTF8(file("missing-name.json"), JSON.stringify({ brightness: 0.29 }));
+    await tick();
+    const before = manager.saves.length;
+    await write("missing-name.json", {
+      boostName: "GitHub Dark",
+      brightness: 0.29,
+    });
+    await manager.__zenBoostSync.verifyPath(file("missing-name.json"));
+    await tick();
+    assert.equal(manager.saves.length, before + 1);
+    assert.equal(activeData("github.com").brightness, 0.29);
+  });
+
+  await check("global source rename does not promote a remaining clone", async () => {
+    prefs.set("extensions.zen-boost-sync.global-boost-name", "Rename Global");
+    addDomain("rename-source.example", "Rename Global");
+    manager.__zenBoostSync.applyGlobalToHost("rename-clone.example");
+    assert.equal(activeData("rename-clone.example").boostName, "Rename Global");
+    activeData("rename-source.example").boostName = "Renamed Source";
+    const before = manager.saves.length;
+    manager.__zenBoostSync.applyGlobalToHost("must-not-promote-renamed-clone.example");
+    assert.equal(manager.registeredDomains.has("must-not-promote-renamed-clone.example"), false);
+    assert.equal(manager.saves.length, before);
+  });
+
+  await check("startup sync scans multiple recursive watch folders", async () => {
+    const firstFolder = path.join(tmp, "startup-first");
+    const secondFolder = path.join(tmp, "startup-second", "nested");
+    await fs.mkdir(firstFolder, { recursive: true });
+    await fs.mkdir(secondFolder, { recursive: true });
+    await IOUtils.writeUTF8(
+      path.join(firstFolder, "first.json"),
+      JSON.stringify({
+        boostName: "Startup First",
+        domains: ["startup-first.example"],
+        brightness: 0.31,
+      })
+    );
+    await IOUtils.writeUTF8(
+      path.join(secondFolder, "second.json"),
+      JSON.stringify({
+        boostName: "Startup Second",
+        domains: ["startup-second.example"],
+        brightness: 0.32,
+      })
+    );
+    prefs.set("extensions.zen-boost-sync.watch-folders", firstFolder + "\n" + path.join(tmp, "startup-second"));
+    prefs.set("extensions.zen-boost-sync.recursive", true);
+    await manager.__zenBoostSync.runStartupSync();
+    assert.equal(activeData("startup-first.example").brightness, 0.31);
+    assert.equal(activeData("startup-second.example").brightness, 0.32);
+    prefs.set("extensions.zen-boost-sync.watch-folders", tmp);
+    prefs.set("extensions.zen-boost-sync.recursive", false);
+    await tick();
+  });
+
   console.log(`\n${results.length} checks passed.`);
 } finally {
   manager.__zenBoostSync.stop();
