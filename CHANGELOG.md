@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.4 — Sine update metadata
+
+- Add the full UTC `updatedAt` timestamp required for reliable Sine update detection.
+- Bump the manifest version so Sine can identify this published update.
+
 ## 2.3.3 — safety and reliability
 
 - Pin the global Boost source by domain and internal ID so generated clones cannot be promoted after the original is deleted or renamed (#7).
