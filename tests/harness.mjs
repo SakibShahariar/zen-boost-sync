@@ -332,6 +332,19 @@ try {
     assert.equal(manager.saves.length, 6);
   });
 
+
+  await check("palette source metadata is not copied into Zen Boost data", async () => {
+    await write("palette-metadata.json", {
+      boostName: "Palette Metadata Test",
+      domains: ["palette-metadata.example"],
+      brightness: 0.42,
+      palette: { accent: "#cba6f7", secondary: "#89b4fa", tintStrength: 0.34 },
+    });
+    await tick();
+    assert.equal(activeData("palette-metadata.example").brightness, 0.42);
+    assert.equal("palette" in activeData("palette-metadata.example"), false);
+  });
+
   await check("changing Global theme applies the selected preset to already-open tabs", async () => {
     addDomain("preset-test.example", "Existing Site Boost");
     fakeWindow.gBrowser.tabs = [{

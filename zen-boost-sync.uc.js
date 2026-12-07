@@ -723,6 +723,7 @@
     };
     delete result.domains;
     delete result.domain;
+    delete result.palette; // preset source metadata is not part of Zen's Boost schema
 
     // Match Zen's own field types without sanitizing locally-authored CSS.
     for (const [key, sample] of Object.entries(template)) {
