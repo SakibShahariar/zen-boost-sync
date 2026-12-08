@@ -754,6 +754,19 @@ try {
     }
   });
 
+
+  await check("global CSS palette layers over user CSS and clears when switching presets", async () => {
+    const base = { boostName: "CSS Layer Test", customCSS: "body { outline: 1px solid red; }" };
+    const gruv = manager.__zenBoostSync.buildBoostData({ ...base, themeCSS: "body { background: #282828 !important; }" }, base);
+    assert.match(gruv.customCSS, /outline: 1px solid red/);
+    assert.match(gruv.customCSS, /background: #282828/);
+    assert.equal("themeCSS" in gruv, false);
+    const switched = manager.__zenBoostSync.buildBoostData({ ...base, themeCSS: "" }, gruv);
+    assert.match(switched.customCSS, /outline: 1px solid red/);
+    assert.doesNotMatch(switched.customCSS, /ZEN-BOOST-SYNC-THEME/);
+    assert.doesNotMatch(switched.customCSS, /background: #282828/);
+  });
+
   console.log(`\n${results.length} checks passed.`);
 } finally {
   manager.__zenBoostSync.stop();

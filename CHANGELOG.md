@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 2.8.0 — CSS palette theme layer
+
+- Add a managed CSS palette layer for Gruvbox Dark, covering common page surfaces, typography, controls, borders and links.
+- Preserve each site's own custom CSS while layering the selected global palette.
+- Remove the injected palette layer cleanly when switching to another global preset.
+- Add regression coverage for CSS layering, preservation and cleanup.
+
+
+
 - Tune Gruvbox Dark to use Gruvbox's cream foreground as its light-side target and increase tint strength, removing the unintended mint-green cast.
 
 

@@ -84,7 +84,8 @@
     "collection": "themes",
     "accent": "#fabd2f",
     "secondary": "#ebdbb2",
-    "tintStrength": 0.48
+    "tintStrength": 0.48,
+    "themeCSS": "/* Gruvbox Dark palette layer */\n:root{color-scheme:dark!important;--zbs-bg:#282828;--zbs-bg0:#1d2021;--zbs-bg1:#3c3836;--zbs-bg2:#504945;--zbs-fg:#ebdbb2;--zbs-fg2:#d5c4a1;--zbs-muted:#a89984;--zbs-red:#fb4934;--zbs-green:#b8bb26;--zbs-yellow:#fabd2f;--zbs-blue:#83a598;--zbs-purple:#d3869b;--zbs-aqua:#8ec07c;--zbs-orange:#fe8019}\nhtml,body,main,[role=\"main\"]{background-color:var(--zbs-bg)!important;color:var(--zbs-fg)!important}\nheader,nav,aside,[role=\"navigation\"],[role=\"banner\"]{background-color:var(--zbs-bg0)!important;color:var(--zbs-fg)!important;border-color:var(--zbs-bg2)!important}\narticle,[role=\"article\"],[role=\"dialog\"],[role=\"menu\"],[class*=\"card\"],[class*=\"surface\"],[class*=\"panel\"]{background-color:var(--zbs-bg1)!important;color:var(--zbs-fg)!important;border-color:var(--zbs-bg2)!important}\np,li,label,[role=\"heading\"],h1,h2,h3,h4,h5,h6,[class*=\"text\"],[class*=\"label\"],[class*=\"message\"]{color:var(--zbs-fg)!important}\nsmall,time,[class*=\"secondary\"],[class*=\"subtle\"],[class*=\"caption\"]{color:var(--zbs-muted)!important}\na,[role=\"link\"]{color:var(--zbs-blue)!important}a:visited{color:var(--zbs-purple)!important}\nbutton,[role=\"button\"],input,textarea,select,[contenteditable=\"true\"]{background-color:var(--zbs-bg1)!important;color:var(--zbs-fg)!important;border-color:var(--zbs-bg2)!important}\nbutton:hover,[role=\"button\"]:hover{background-color:var(--zbs-bg2)!important}\nbutton:focus-visible,input:focus-visible,textarea:focus-visible,[contenteditable=\"true\"]:focus-visible{outline-color:var(--zbs-yellow)!important}\n::selection{background:#665c54!important;color:#fbf1c7!important}\nhr,[role=\"separator\"]{border-color:var(--zbs-bg2)!important}\npre,code,kbd,samp{background-color:var(--zbs-bg0)!important;color:var(--zbs-fg2)!important}\n"
   },
   {
     "boostName": "Rosé Pine",
@@ -262,12 +263,12 @@
     "tintStrength": 0.3
   }
 ];
-  const GLOBAL_PRESETS = GLOBAL_PALETTES.map(compilePalette);
+  const GLOBAL_PRESETS = GLOBAL_PALETTES.map(palette => ({ ...compilePalette(palette), themeCSS: palette.themeCSS || "" }));
   const GLOBAL_PRESET_FIELDS = [
     "dotAngleDeg", "dotPos", "dotDistance",
     "secondaryDotAngleDegDelta", "secondaryDotPos",
     "brightness", "saturation", "contrast",
-    "enableColorBoost", "smartInvert", "autoTheme"
+    "enableColorBoost", "smartInvert", "autoTheme", "themeCSS"
   ];
 
   // Reusing an existing Fluent id keeps the toast styling/localization intact.
@@ -710,31 +711,31 @@
 
   function buildBoostData(data, current) {
     const name = data.boostName.trim();
-    const template =
-      typeof gZenBoostsManager.getEmptyBoostEntry === "function"
-        ? gZenBoostsManager.getEmptyBoostEntry().boostData
-        : {};
-    const result = {
-      ...template,
-      ...(current || {}),
-      ...data,
-      boostName: name,
-      changeWasMade: true,
-    };
+    const template = typeof gZenBoostsManager.getEmptyBoostEntry === "function"
+      ? gZenBoostsManager.getEmptyBoostEntry().boostData : {};
+    const result = { ...template, ...(current || {}), ...data, boostName: name, changeWasMade: true };
     delete result.domains;
     delete result.domain;
-    delete result.palette; // preset source metadata is not part of Zen's Boost schema
+    delete result.palette;
 
-    // Match Zen's own field types without sanitizing locally-authored CSS.
+    // Managed theme CSS is layered over user CSS and replaced on preset changes.
+    if (Object.prototype.hasOwnProperty.call(data, "themeCSS")) {
+      const start = "/* ZEN-BOOST-SYNC-THEME:START */";
+      const end = "/* ZEN-BOOST-SYNC-THEME:END */";
+      const existing = typeof current?.customCSS === "string" ? current.customCSS : "";
+      const pattern = new RegExp("\\s*" + start.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + "[\\s\\S]*?" + end.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + "\\s*", "g");
+      const userCSS = existing.replace(pattern, "\\n").trim();
+      const themeCSS = typeof data.themeCSS === "string" ? data.themeCSS.trim() : "";
+      result.customCSS = [userCSS, themeCSS ? start + "\\n" + themeCSS + "\\n" + end : ""].filter(Boolean).join("\\n\\n");
+      delete result.themeCSS;
+    }
     for (const [key, sample] of Object.entries(template)) {
       const value = result[key];
       if (typeof sample === "number") {
         const numeric = typeof value === "string" && value.trim() ? Number(value) : value;
         result[key] = Number.isFinite(numeric) ? numeric : sample;
       } else if (Array.isArray(sample)) {
-        result[key] = Array.isArray(value)
-          ? value.filter(item => typeof item === "string")
-          : sample;
+        result[key] = Array.isArray(value) ? value.filter(item => typeof item === "string") : sample;
       } else if (typeof sample === "boolean") {
         result[key] = typeof value === "boolean" ? value : sample;
       }
