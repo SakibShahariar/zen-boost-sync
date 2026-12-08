@@ -720,13 +720,19 @@
 
     // Managed theme CSS is layered over user CSS and replaced on preset changes.
     if (Object.prototype.hasOwnProperty.call(data, "themeCSS")) {
-      const start = "/* ZEN-BOOST-SYNC-THEME:START */";
-      const end = "/* ZEN-BOOST-SYNC-THEME:END */";
-      const existing = typeof current?.customCSS === "string" ? current.customCSS : "";
-      const pattern = new RegExp("\\s*" + start.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + "[\\s\\S]*?" + end.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + "\\s*", "g");
-      const userCSS = existing.replace(pattern, "\\n").trim();
+      const markerStart = "/* ZEN-BOOST-SYNC-THEME:START */";
+      const markerEnd = "/* ZEN-BOOST-SYNC-THEME:END */";
+      let userCSS = typeof current?.customCSS === "string" ? current.customCSS : "";
+      while (true) {
+        const startAt = userCSS.indexOf(markerStart);
+        const endAt = startAt < 0 ? -1 : userCSS.indexOf(markerEnd, startAt + markerStart.length);
+        if (startAt < 0 || endAt < 0) break;
+        userCSS = userCSS.slice(0, startAt) + userCSS.slice(endAt + markerEnd.length);
+      }
+      userCSS = userCSS.trim();
       const themeCSS = typeof data.themeCSS === "string" ? data.themeCSS.trim() : "";
-      result.customCSS = [userCSS, themeCSS ? start + "\\n" + themeCSS + "\\n" + end : ""].filter(Boolean).join("\\n\\n");
+      const managedCSS = themeCSS ? markerStart + "\n" + themeCSS + "\n" + markerEnd : "";
+      result.customCSS = [userCSS, managedCSS].filter(Boolean).join("\n\n");
       delete result.themeCSS;
     }
     for (const [key, sample] of Object.entries(template)) {
