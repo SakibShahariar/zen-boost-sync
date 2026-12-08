@@ -1408,6 +1408,7 @@
         verifyPath: async path => verifySamples(new Set([path]), 0),
         compilePalette,
         getGlobalPresets: () => GLOBAL_PRESETS.map(item => JSON.parse(JSON.stringify(item))),
+        buildBoostData,
         runStartupSync: async () => {
           startupSyncPending = true;
           return startupSync();
