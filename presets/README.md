@@ -10,7 +10,7 @@ The Sine mod settings expose **10 popular theme styles** and **20 individual col
 | Tokyo Night | Cool electric blue | `#7aa2f7` |
 | Nord | Arctic blue / cyan | `#88c0d0` |
 | Dracula | Purple / magenta | `#bd93f9` |
-| Gruvbox Dark | Warm amber | `#fabd2f` |
+| Gruvbox Dark | Warm amber and cream | `#fabd2f` / `#ebdbb2` |
 | Rosé Pine | Muted rose | `#c4a7e7` |
 | Solarized Dark | Teal / cyan | `#2aa198` |
 | One Dark | Cool blue | `#61afef` |

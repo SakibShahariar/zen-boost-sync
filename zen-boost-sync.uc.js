@@ -83,8 +83,8 @@
     "boostName": "Gruvbox Dark",
     "collection": "themes",
     "accent": "#fabd2f",
-    "secondary": "#83a598",
-    "tintStrength": 0.32
+    "secondary": "#ebdbb2",
+    "tintStrength": 0.48
   },
   {
     "boostName": "Rosé Pine",

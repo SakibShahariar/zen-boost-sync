@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Tune Gruvbox Dark to use Gruvbox's cream foreground as its light-side target and increase tint strength, removing the unintended mint-green cast.
+
+
+
 ## 2.7.0 — palette-derived Boost compiler
 
 - Replace hand-picked picker coordinates with explicit palette source colors for all 30 presets.
