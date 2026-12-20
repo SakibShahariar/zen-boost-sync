@@ -332,43 +332,7 @@ try {
     assert.equal(manager.saves.length, 6);
   });
 
-
-  await check("palette source metadata is not copied into Zen Boost data", async () => {
-    await write("palette-metadata.json", {
-      boostName: "Palette Metadata Test",
-      domains: ["palette-metadata.example"],
-      brightness: 0.42,
-      palette: { accent: "#cba6f7", secondary: "#89b4fa", tintStrength: 0.34 },
-    });
-    await tick();
-    assert.equal(activeData("palette-metadata.example").brightness, 0.42);
-    assert.equal("palette" in activeData("palette-metadata.example"), false);
-  });
-
-  await check("changing Global theme applies the selected preset to already-open tabs", async () => {
-    addDomain("preset-test.example", "Existing Site Boost");
-    fakeWindow.gBrowser.tabs = [{
-      linkedBrowser: {
-        currentURI: { scheme: "https", host: "preset-test.example" },
-      },
-    }];
-    const prefName = "extensions.zen-boost-sync.global-preset";
-    prefs.set(prefName, "Nord");
-    prefBranch.notifyChanged(prefName);
-    assert.equal(activeData("preset-test.example").boostName, "Zen Boost Sync · Nord");
-    assert.equal(activeData("preset-test.example").enableColorBoost, true);
-    assert.equal(activeData("preset-test.example").autoTheme, false);
-    assert.ok(Math.abs(activeData("preset-test.example").dotAngleDeg - 193.333) < 0.01);
-    assert.equal(manager.saves.at(-1).domain, "preset-test.example");
-    // A setting change must take priority over an older named global source.
-    assert.notEqual(activeData("preset-test.example").boostName, "Global Boost");
-    fakeWindow.gBrowser.tabs = [];
-  });
-
   await check("a named global boost is cloned onto any visited site", async () => {
-    // Clear the selected preset so this test exercises the legacy named-Boost path.
-    prefs.set("extensions.zen-boost-sync.global-preset", "");
-    prefBranch.notifyChanged("extensions.zen-boost-sync.global-preset");
     prefs.set("extensions.zen-boost-sync.global-boost-name", "Global Boost");
     const before = manager.saves.length;
     addDomain("template-source.com", "Global Boost");
@@ -730,41 +694,6 @@ try {
     manager.__zenBoostSync.applyGlobalToHost("must-stay-empty.example");
     assert.equal(manager.registeredDomains.has("must-stay-empty.example"), false);
     assert.equal(manager.saves.length, before);
-  });
-
-
-  await check("palette compiler derives native Boost controls from source colors", async () => {
-    const presets = manager.__zenBoostSync.getGlobalPresets();
-    assert.equal(presets.length, 30);
-    const cat = presets.find(item => item.boostName === "Catppuccin Mocha");
-    assert.equal(cat.palette.accent, "#cba6f7");
-    assert.ok(cat.dotAngleDeg > 260 && cat.dotAngleDeg < 300);
-    assert.notEqual(cat.secondaryDotAngleDegDelta, 55);
-    assert.ok(cat.dotPos.x >= 0 && cat.dotPos.x <= 1);
-    assert.ok(cat.secondaryDotPos.y >= 0 && cat.secondaryDotPos.y <= 1);
-    const neutral = presets.find(item => item.boostName === "Graphite");
-    assert.equal(neutral.dotDistance, .12);
-    assert.equal(neutral.secondaryDotAngleDegDelta, 0);
-    assert.equal(neutral.saturation, 1);
-    assert.ok(presets.find(item => item.boostName === "Porcelain").brightness > .9);
-    assert.ok(presets.find(item => item.boostName === "Obsidian").brightness < .15);
-    for (const item of presets) {
-      for (const key of ["dotAngleDeg","secondaryDotAngleDegDelta","brightness","saturation","contrast"]) assert.ok(Number.isFinite(item[key]));
-      for (const key of ["brightness","saturation","contrast"]) assert.ok(item[key]>=0&&item[key]<=1);
-    }
-  });
-
-
-  await check("global CSS palette layers over user CSS and clears when switching presets", async () => {
-    const base = { boostName: "CSS Layer Test", customCSS: "body { outline: 1px solid red; }" };
-    const gruv = manager.__zenBoostSync.buildBoostData({ ...base, themeCSS: "body { background: #282828 !important; }" }, base);
-    assert.match(gruv.customCSS, /outline: 1px solid red/);
-    assert.match(gruv.customCSS, /background: #282828/);
-    assert.equal("themeCSS" in gruv, false);
-    const switched = manager.__zenBoostSync.buildBoostData({ ...base, themeCSS: "" }, gruv);
-    assert.match(switched.customCSS, /outline: 1px solid red/);
-    assert.doesNotMatch(switched.customCSS, /ZEN-BOOST-SYNC-THEME/);
-    assert.doesNotMatch(switched.customCSS, /background: #282828/);
   });
 
   console.log(`\n${results.length} checks passed.`);

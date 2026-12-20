@@ -36,240 +36,7 @@
   const P_ERROR_TOASTS = PREFIX + "notify-errors";
   const P_DEBUG = PREFIX + "debug-logging";
   const P_GLOBAL_NAME = PREFIX + "global-boost-name";
-  const P_GLOBAL_PRESET = PREFIX + "global-preset";
   const P_GLOBAL_SOURCE = PREFIX + "global-boost-source";
-
-  // Source-validated built-in theme and color presets.
-
-  // Compile palette colors into Zen's native HSL accent and Oklab duotone controls.
-  function parseHexColor(hex){const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||""));if(!m)throw new Error("Invalid palette color: "+hex);return[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255);}
-  function rgbToHsl([r,g,b]){const x=Math.max(r,g,b),n=Math.min(r,g,b),d=x-n,l=(x+n)/2;let h=0,s=0;if(d>1e-8){s=d/(1-Math.abs(2*l-1));h=x===r?((g-b)/d)%6:x===g?(b-r)/d+2:(r-g)/d+4;h=((h*60)%360+360)%360;}return{h,s,l};}
-  function srgbLinear(c){return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;}
-  function rgbToOklab(rgb){const[r,g,b]=rgb.map(srgbLinear),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);return{L:.2104542553*l+.793617785*m-.0040720468*s,a:1.9779984951*l-2.428592205*m+.4505937099*s,b:.0259040371*l+.7827717662*m-.808675766*s};}
-  function wrapAngle(deg){return((deg+180)%360+360)%360-180;}
-  function pickerPosition(hue,rotation,distance){const a=(hue-100+rotation)*Math.PI/180,r=distance*.42;return{x:Number((.5+Math.cos(a)*r).toFixed(4)),y:Number((.5+Math.sin(a)*r).toFixed(4))};}
-  function compilePalette(p){const hsl=rgbToHsl(parseHexColor(p.accent)),a=rgbToOklab(parseHexColor(p.accent)),b=rgbToOklab(parseHexColor(p.secondary||p.accent)),ca=Math.hypot(a.a,a.b),cb=Math.hypot(b.a,b.b),rotation=ca<.012||cb<.012?0:wrapAngle((Math.atan2(b.b,b.a)-Math.atan2(a.b,a.a))*180/Math.PI),distance=hsl.s<.08?.12:.78,brightness=Math.max(0,Math.min(1,(hsl.l-.1)/.9)),strength=Math.max(.08,Math.min(.55,Number(p.tintStrength??.32)));return{boostName:p.boostName,dotAngleDeg:Number(hsl.h.toFixed(3)),dotPos:pickerPosition(hsl.h,0,distance),dotDistance:distance,secondaryDotAngleDegDelta:Number(rotation.toFixed(3)),secondaryDotPos:pickerPosition(hsl.h,rotation,distance),brightness:Number(brightness.toFixed(4)),saturation:Number((1-hsl.s).toFixed(4)),contrast:Number((1-strength).toFixed(4)),fontFamily:"",enableColorBoost:true,smartInvert:false,autoTheme:false,textCaseOverride:"none",sizeOverride:1,zapSelectors:[],focusSelectors:[],customCSS:"",changeWasMade:true,collection:p.collection,swatch:p.accent,palette:{accent:p.accent,secondary:p.secondary||p.accent,tintStrength:strength}};}
-
-  const GLOBAL_PALETTES = [
-  {
-    "boostName": "Catppuccin Mocha",
-    "collection": "themes",
-    "accent": "#cba6f7",
-    "secondary": "#89b4fa",
-    "tintStrength": 0.34
-  },
-  {
-    "boostName": "Tokyo Night",
-    "collection": "themes",
-    "accent": "#7aa2f7",
-    "secondary": "#bb9af7",
-    "tintStrength": 0.34
-  },
-  {
-    "boostName": "Nord",
-    "collection": "themes",
-    "accent": "#88c0d0",
-    "secondary": "#81a1c1",
-    "tintStrength": 0.32
-  },
-  {
-    "boostName": "Dracula",
-    "collection": "themes",
-    "accent": "#bd93f9",
-    "secondary": "#8be9fd",
-    "tintStrength": 0.34
-  },
-  {
-    "boostName": "Gruvbox Dark",
-    "collection": "themes",
-    "accent": "#fabd2f",
-    "secondary": "#ebdbb2",
-    "tintStrength": 0.48,
-    "themeCSS": "/* Gruvbox Dark palette layer */\n:root{color-scheme:dark!important;--zbs-bg:#282828;--zbs-bg0:#1d2021;--zbs-bg1:#3c3836;--zbs-bg2:#504945;--zbs-fg:#ebdbb2;--zbs-fg2:#d5c4a1;--zbs-muted:#a89984;--zbs-red:#fb4934;--zbs-green:#b8bb26;--zbs-yellow:#fabd2f;--zbs-blue:#83a598;--zbs-purple:#d3869b;--zbs-aqua:#8ec07c;--zbs-orange:#fe8019}\nhtml,body,main,[role=\"main\"]{background-color:var(--zbs-bg)!important;color:var(--zbs-fg)!important}\nheader,nav,aside,[role=\"navigation\"],[role=\"banner\"]{background-color:var(--zbs-bg0)!important;color:var(--zbs-fg)!important;border-color:var(--zbs-bg2)!important}\narticle,[role=\"article\"],[role=\"dialog\"],[role=\"menu\"],[class*=\"card\"],[class*=\"surface\"],[class*=\"panel\"]{background-color:var(--zbs-bg1)!important;color:var(--zbs-fg)!important;border-color:var(--zbs-bg2)!important}\np,li,label,[role=\"heading\"],h1,h2,h3,h4,h5,h6,[class*=\"text\"],[class*=\"label\"],[class*=\"message\"]{color:var(--zbs-fg)!important}\nsmall,time,[class*=\"secondary\"],[class*=\"subtle\"],[class*=\"caption\"]{color:var(--zbs-muted)!important}\na,[role=\"link\"]{color:var(--zbs-blue)!important}a:visited{color:var(--zbs-purple)!important}\nbutton,[role=\"button\"],input,textarea,select,[contenteditable=\"true\"]{background-color:var(--zbs-bg1)!important;color:var(--zbs-fg)!important;border-color:var(--zbs-bg2)!important}\nbutton:hover,[role=\"button\"]:hover{background-color:var(--zbs-bg2)!important}\nbutton:focus-visible,input:focus-visible,textarea:focus-visible,[contenteditable=\"true\"]:focus-visible{outline-color:var(--zbs-yellow)!important}\n::selection{background:#665c54!important;color:#fbf1c7!important}\nhr,[role=\"separator\"]{border-color:var(--zbs-bg2)!important}\npre,code,kbd,samp{background-color:var(--zbs-bg0)!important;color:var(--zbs-fg2)!important}\n"
-  },
-  {
-    "boostName": "Rosé Pine",
-    "collection": "themes",
-    "accent": "#c4a7e7",
-    "secondary": "#9ccfd8",
-    "tintStrength": 0.32
-  },
-  {
-    "boostName": "Solarized Dark",
-    "collection": "themes",
-    "accent": "#2aa198",
-    "secondary": "#cb4b16",
-    "tintStrength": 0.32
-  },
-  {
-    "boostName": "One Dark",
-    "collection": "themes",
-    "accent": "#61afef",
-    "secondary": "#c678dd",
-    "tintStrength": 0.34
-  },
-  {
-    "boostName": "Kanagawa",
-    "collection": "themes",
-    "accent": "#7e9cd8",
-    "secondary": "#7fb4ca",
-    "tintStrength": 0.32
-  },
-  {
-    "boostName": "Everforest",
-    "collection": "themes",
-    "accent": "#a7c080",
-    "secondary": "#7fbbb3",
-    "tintStrength": 0.32
-  },
-  {
-    "boostName": "Amethyst",
-    "collection": "colors",
-    "accent": "#8c36e2",
-    "secondary": "#e2a536",
-    "tintStrength": 0.3
-  },
-  {
-    "boostName": "Blossom",
-    "collection": "colors",
-    "accent": "#e546b0",
-    "secondary": "#46e57b",
-    "tintStrength": 0.3
-  },
-  {
-    "boostName": "Citrus",
-    "collection": "colors",
-    "accent": "#a3e546",
-    "secondary": "#8946e5",
-    "tintStrength": 0.3
-  },
-  {
-    "boostName": "Coral",
-    "collection": "colors",
-    "accent": "#dc7358",
-    "secondary": "#58c1dc",
-    "tintStrength": 0.3
-  },
-  {
-    "boostName": "Crimson",
-    "collection": "colors",
-    "accent": "#e23636",
-    "secondary": "#36e2e2",
-    "tintStrength": 0.3
-  },
-  {
-    "boostName": "Dune",
-    "collection": "colors",
-    "accent": "#c8bca8",
-    "secondary": "#a8b4c8",
-    "tintStrength": 0.26
-  },
-  {
-    "boostName": "Ember",
-    "collection": "colors",
-    "accent": "#e27b36",
-    "secondary": "#369de2",
-    "tintStrength": 0.3
-  },
-  {
-    "boostName": "Forest",
-    "collection": "colors",
-    "accent": "#2ee12e",
-    "secondary": "#e12ee1",
-    "tintStrength": 0.3
-  },
-  {
-    "boostName": "Fuchsia",
-    "collection": "colors",
-    "accent": "#e236e2",
-    "secondary": "#36e236",
-    "tintStrength": 0.3
-  },
-  {
-    "boostName": "Glacier",
-    "collection": "colors",
-    "accent": "#42c9e4",
-    "secondary": "#e45d42",
-    "tintStrength": 0.3
-  },
-  {
-    "boostName": "Graphite",
-    "collection": "colors",
-    "accent": "#888888",
-    "secondary": "#888888",
-    "tintStrength": 0.18
-  },
-  {
-    "boostName": "Lagoon",
-    "collection": "colors",
-    "accent": "#36e2c6",
-    "secondary": "#e23652",
-    "tintStrength": 0.3
-  },
-  {
-    "boostName": "Mocha",
-    "collection": "colors",
-    "accent": "#b47844",
-    "secondary": "#4480b4",
-    "tintStrength": 0.28
-  },
-  {
-    "boostName": "Obsidian",
-    "collection": "colors",
-    "accent": "#303030",
-    "secondary": "#303030",
-    "tintStrength": 0.16
-  },
-  {
-    "boostName": "Ocean",
-    "collection": "colors",
-    "accent": "#367ee2",
-    "secondary": "#e29a36",
-    "tintStrength": 0.3
-  },
-  {
-    "boostName": "Porcelain",
-    "collection": "colors",
-    "accent": "#f1f1f1",
-    "secondary": "#f1f1f1",
-    "tintStrength": 0.16
-  },
-  {
-    "boostName": "Rosé",
-    "collection": "colors",
-    "accent": "#e44273",
-    "secondary": "#42e4b3",
-    "tintStrength": 0.3
-  },
-  {
-    "boostName": "Solar",
-    "collection": "colors",
-    "accent": "#e3c23e",
-    "secondary": "#3e5fe3",
-    "tintStrength": 0.3
-  },
-  {
-    "boostName": "Spearmint",
-    "collection": "colors",
-    "accent": "#60dd9f",
-    "secondary": "#dd609e",
-    "tintStrength": 0.3
-  },
-  {
-    "boostName": "Twilight",
-    "collection": "colors",
-    "accent": "#2e2ee1",
-    "secondary": "#e1e12e",
-    "tintStrength": 0.3
-  }
-];
-  const GLOBAL_PRESETS = GLOBAL_PALETTES.map(palette => ({ ...compilePalette(palette), themeCSS: palette.themeCSS || "" }));
-  const GLOBAL_PRESET_FIELDS = [
-    "dotAngleDeg", "dotPos", "dotDistance",
-    "secondaryDotAngleDegDelta", "secondaryDotPos",
-    "brightness", "saturation", "contrast",
-    "enableColorBoost", "smartInvert", "autoTheme", "themeCSS"
-  ];
 
   // Reusing an existing Fluent id keeps the toast styling/localization intact.
   // The label text is replaced with our own status message after creation.
@@ -527,40 +294,8 @@
     }
   }
 
-  /** Resolve a settings-selected preset first, otherwise the named source Boost. */
+  /** Resolve the named source Boost into a template. */
   function refreshGlobalTemplate() {
-    const presetName = getString(P_GLOBAL_PRESET, "").trim();
-    if (presetName) {
-      const preset = GLOBAL_PRESETS.find(item => item.boostName === presetName);
-      if (!preset) {
-        warn(`Unknown global preset "${presetName}"; global preset application is disabled.`);
-        globalTemplate = null;
-        globalTemplateHash = "";
-        globalApplied.clear();
-        return null;
-      }
-      // Deliberately partial: buildBoostData merges this over each site's
-      // current Boost, preserving site-specific CSS and non-color controls.
-      const template = {
-        boostName: `Zen Boost Sync · ${preset.boostName}`,
-        changeWasMade: true,
-      };
-      for (const field of GLOBAL_PRESET_FIELDS) {
-        if (preset[field] !== undefined) template[field] = cloneBoostData(preset[field]);
-      }
-      const hash = boostDataHash(template);
-      if (hash !== globalTemplateHash) {
-        globalTemplateHash = hash;
-        globalTemplate = template;
-        for (const host of globalApplied.keys()) {
-          applyGlobalToHost(host, globalTemplate, true);
-        }
-      } else if (!globalTemplate) {
-        globalTemplate = template;
-      }
-      return globalTemplate;
-    }
-
     const name = getGlobalName();
     if (!name) {
       globalTemplate = null;
@@ -716,25 +451,7 @@
     const result = { ...template, ...(current || {}), ...data, boostName: name, changeWasMade: true };
     delete result.domains;
     delete result.domain;
-    delete result.palette;
 
-    // Managed theme CSS is layered over user CSS and replaced on preset changes.
-    if (Object.prototype.hasOwnProperty.call(data, "themeCSS")) {
-      const markerStart = "/* ZEN-BOOST-SYNC-THEME:START */";
-      const markerEnd = "/* ZEN-BOOST-SYNC-THEME:END */";
-      let userCSS = typeof current?.customCSS === "string" ? current.customCSS : "";
-      while (true) {
-        const startAt = userCSS.indexOf(markerStart);
-        const endAt = startAt < 0 ? -1 : userCSS.indexOf(markerEnd, startAt + markerStart.length);
-        if (startAt < 0 || endAt < 0) break;
-        userCSS = userCSS.slice(0, startAt) + userCSS.slice(endAt + markerEnd.length);
-      }
-      userCSS = userCSS.trim();
-      const themeCSS = typeof data.themeCSS === "string" ? data.themeCSS.trim() : "";
-      const managedCSS = themeCSS ? markerStart + "\n" + themeCSS + "\n" + markerEnd : "";
-      result.customCSS = [userCSS, managedCSS].filter(Boolean).join("\n\n");
-      delete result.themeCSS;
-    }
     for (const [key, sample] of Object.entries(template)) {
       const value = result[key];
       if (typeof sample === "number") {
@@ -1295,13 +1012,11 @@
         return;
       }
 
-      if (prefName === P_GLOBAL_NAME || prefName === P_GLOBAL_PRESET) {
+      if (prefName === P_GLOBAL_NAME) {
         globalApplied.clear();
         globalTemplate = null;
         globalTemplateHash = "";
-        if (prefName === P_GLOBAL_NAME) {
-          try { Services.prefs.setStringPref(P_GLOBAL_SOURCE, ""); } catch (e) {}
-        }
+        try { Services.prefs.setStringPref(P_GLOBAL_SOURCE, ""); } catch (e) {}
         // Apply synchronously to tabs that are already open. Navigation
         // events use refreshGlobalTemplate() for subsequent sites.
         applyGlobalToOpenTabs();
@@ -1412,8 +1127,6 @@
   const testHooks = globalThis.__ZEN_BOOST_SYNC_MANUAL_TICKS
     ? {
         verifyPath: async path => verifySamples(new Set([path]), 0),
-        compilePalette,
-        getGlobalPresets: () => GLOBAL_PRESETS.map(item => JSON.parse(JSON.stringify(item))),
         buildBoostData,
         runStartupSync: async () => {
           startupSyncPending = true;

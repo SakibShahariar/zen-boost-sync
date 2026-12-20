@@ -47,21 +47,6 @@ Once Zen has finished loading its Boosts, the mod reads every watched file and a
 
 ---
 
-## Global Boost theme and color presets
-
-Choose a preset directly in **Settings → Sine Mods → Zen Boost Sync → Global theme**. The selector includes:
-
-- **Popular themes:** Catppuccin Mocha, Tokyo Night, Nord, Dracula, Gruvbox Dark, Rosé Pine, Solarized Dark, One Dark, Kanagawa and Everforest.
-- **Colors:** 20 individual color families, including Crimson, Lagoon, Ocean, Graphite and Dune.
-
-Selecting a preset applies its Zen Boost color controls to every website: open tabs are updated immediately, and newly visited websites receive it automatically. You do not need to create or export a Boost first. The mod creates a named Boost on each site and reuses it on later visits. This affects webpage rendering only; it does **not** change Zen's toolbar, sidebar, or other browser chrome, and it does not override Matugen's browser UI CSS or GTK theme.
-
-The preset changes only Zen's color controls. It preserves each site's existing custom CSS, fonts, text case, size and selectors. Each preset starts with explicit palette colors. The compiler derives Zen's native Boost hue, HSL brightness and saturation, and Oklab complementary hue rotation from those colors. This is a palette-derived duotone approximation, not a complete theme port.
-
-Choose **Off** to stop selecting a global preset and return to the optional **Apply this Boost to every site** setting. The latter continues to support an existing named Boost as its source. JSON source files remain available in [presets/themes](presets/themes) and [presets/colors](presets/colors) for file-based workflows.
-
----
- 
 ## Installation
 
 1. In Zen, go to **Settings → Sine Mods**, open the Sine settings (gear icon), and enable:
@@ -89,8 +74,7 @@ Open **Settings → Sine Mods → Zen Boost Sync**.
 | Scan subfolders too | off | Recursively scan nested directories (up to 8 levels). |
 | Check interval | 500 ms | How often file metadata is checked. Valid range 100–10000 ms. |
 | Save debounce | 150 ms | Quiet period before applying a changed file. Raise it if your editor writes in several steps. |
-| Global theme | Off | Apply one of 10 popular theme styles or 20 color presets to every website. Open tabs update immediately; new sites inherit the selection. |
-| Apply this Boost to every site | *(empty)* | Optional existing Boost source, used only when Global theme is Off. |
+| Apply this Boost to every site | *(empty)* | Optional existing Boost that is cloned onto every website you visit. Leave empty to disable. |
 | Show a toast when a Boost is applied | on | Status notification for successful syncs. |
 | Show a toast for invalid Boost files | on | Notification for invalid JSON / missing `boostName`. Errors are always logged to the browser console. |
 | Verbose logging | off | Detailed watcher logs in the browser console. |
@@ -115,15 +99,14 @@ Notes:
 
 ## Development
 
-Run the local test suite (Node 18+). GitHub Actions runs the regression harness, preset/source parity checks, and global preset script syntax check on pushes and pull requests targeting `main`:
+Run the local test suite (Node 18+). GitHub Actions runs the regression harness and a script syntax check on pushes and pull requests targeting `main`:
 
 ```bash
 node tests/harness.mjs
-node tests/presets.mjs
 node --check zen-boost-sync.uc.js
 ```
 
-The watcher harness stubs Gecko globals and checks initial discovery, name matching, explicit-domain safety, global source identity, invalid-file recovery, atomic saves, duplicate-content detection, watcher lifecycle, multi-folder recursive scans, startup races, and deterministic conflict handling. The preset tests validate every source preset and ensure the bundled global preset data stays in sync.
+The watcher harness stubs Gecko globals and checks initial discovery, name matching, explicit-domain safety, global source identity, invalid-file recovery, atomic saves, duplicate-content detection, watcher lifecycle, multi-folder recursive scans, startup races, and deterministic conflict handling.
 
 ---
 

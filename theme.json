@@ -1,23 +1,22 @@
 {
   "id": "zen-boost-sync",
   "name": "Zen Boost Sync",
-  "description": "Keeps Boost JSON files in sync and provides 10 palette-derived global themes plus 20 color presets in Sine settings.",
+  "description": "Keeps Boost JSON files on disk in sync with the sites using them.",
   "homepage": "https://github.com/SakibShahariar/zen-boost-sync",
   "readme": "https://raw.githubusercontent.com/SakibShahariar/zen-boost-sync/main/README.md",
   "author": "Sakib Shahariar",
-  "version": "2.8.0",
+  "version": "3.0.0",
   "tags": [
     "Boosts",
     "Developer",
     "Hot-Reload",
     "Productivity",
-    "Customization",
-    "Themes"
+    "Customization"
   ],
   "scripts": {
     "zen-boost-sync.uc.js": {
       "name": "Zen Boost Sync",
-      "description": "Watches Boost files and provides global theme and color preset selection",
+      "description": "Watches Boost files and keeps matching active Boosts in sync",
       "include": [
         "chrome://browser/content/browser.xhtml"
       ]
@@ -28,5 +27,5 @@
     "zen"
   ],
   "createdAt": "2026-05-26",
-  "updatedAt": "2026-12-08T10:28:58.193Z"
+  "updatedAt": "2026-12-20T04:10:39Z"
 }

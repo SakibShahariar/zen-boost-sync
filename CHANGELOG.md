@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 3.0.0 — remove built-in theme presets
+
+- Remove the Global Boost theme selector and all 30 bundled presets (10 popular theme styles and 20 colors).
+- Remove the managed theme CSS layer that was merged into a site's custom CSS.
+- Delete the `presets/` library and its parity tests; the regression harness now covers only the watcher.
+- The optional named **Apply this Boost to every site** source Boost remains the only global mode.
+
 ## 2.8.0 — CSS palette theme layer
 
 - Add a managed CSS palette layer for Gruvbox Dark, covering common page surfaces, typography, controls, borders and links.
