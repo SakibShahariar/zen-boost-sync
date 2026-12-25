@@ -78,7 +78,7 @@ All in **Settings → Sine Mods → Zen Boost Sync**; changes apply immediately.
 
 | Setting | What it does |
 | --- | --- |
-| **Watch folders** | Absolute paths, one per line or comma-separated. `~/...` is expanded. Empty = `~/.config/zen-boosts/`. |
+| **Watch folders** | Absolute paths, one per line or comma-separated. `~/...` is expanded. Empty = `~/.config/zen-boosts/`. Invalid entries are logged and ignored; if all explicit entries are invalid, no folder is watched (no silent fallback). |
 | **Scan subfolders too** | Recursively scans nested folders (up to 8 levels). |
 | **Check interval** | Default 500 ms. Options: 150 / 500 / 1000 ms. |
 | **Save debounce** | Default 150 ms. Raise it if your editor writes files in several steps. |
