@@ -774,6 +774,33 @@ try {
     browserWindows.splice(browserWindows.indexOf(secondWindow), 1);
   });
 
+  await check("failed browser progress-listener registration retries without duplication", async () => {
+    const retryWindow = createBrowserWindow();
+    const originalAdd = retryWindow.gBrowser.addProgressListener;
+    let attempts = 0;
+    retryWindow.gBrowser.addProgressListener = listener => {
+      attempts++;
+      if (attempts === 1) throw new Error("simulated transient registration failure");
+      originalAdd.call(retryWindow.gBrowser, listener);
+    };
+    browserWindows.push(retryWindow);
+    servicesObs.notifyObservers(retryWindow, "browser-window-created");
+    assert.equal(attempts, 1);
+    assert.equal(retryWindow.gBrowser.progressListeners.size, 0);
+
+    servicesObs.notifyObservers(retryWindow, "browser-window-created");
+    assert.equal(attempts, 2);
+    assert.equal(retryWindow.gBrowser.progressListeners.size, 1);
+
+    servicesObs.notifyObservers(retryWindow, "browser-window-created");
+    assert.equal(attempts, 2, "successful registration must not duplicate");
+    assert.equal(retryWindow.gBrowser.progressListeners.size, 1);
+
+    retryWindow.dispatch("unload");
+    assert.equal(retryWindow.gBrowser.progressListeners.size, 0);
+    browserWindows.splice(browserWindows.indexOf(retryWindow), 1);
+  });
+
   await check("application shutdown removes observers and all remaining window listeners", async () => {
     const thirdWindow = createBrowserWindow();
     browserWindows.push(thirdWindow);
