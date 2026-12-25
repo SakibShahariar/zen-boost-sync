@@ -372,7 +372,8 @@
         globalTemplateHash = hash;
         globalTemplate = cloneBoostData(selected);
         pruneGlobalApplied();
-        for (const host of globalApplied.keys()) {
+        // Snapshot keys because LRU refresh moves entries to the Map tail.
+        for (const host of Array.from(globalApplied.keys())) {
           if (host !== source.domain) applyGlobalToHost(host, globalTemplate, true);
         }
       } else if (!globalTemplate) {
