@@ -357,6 +357,7 @@ try {
     prefs.set("extensions.zen-boost-sync.global-boost-name", "Global Boost");
     const before = manager.saves.length;
     addDomain("template-source.com", "Global Boost");
+    servicesObs.notifyObservers(null, "zen-boosts-update");
     const template = activeData("template-source.com");
     template.brightness = 0.77;
 
@@ -402,6 +403,7 @@ try {
         }
       }
     }
+    servicesObs.notifyObservers(null, "zen-boosts-update");
     manager.__zenBoostSync.applyGlobalToHost("brand-new-site.com");
     assert.equal(manager.registeredDomains.has("brand-new-site.com"), false);
     assert.equal(manager.saves.length, before);
@@ -665,6 +667,7 @@ try {
     assert.equal(activeData("rename-clone.example").boostName, "Rename Global");
     activeData("rename-source.example").boostName = "Renamed Source";
     const before = manager.saves.length;
+    servicesObs.notifyObservers(null, "zen-boosts-update");
     manager.__zenBoostSync.applyGlobalToHost("must-not-promote-renamed-clone.example");
     assert.equal(manager.registeredDomains.has("must-not-promote-renamed-clone.example"), false);
     assert.equal(manager.saves.length, before);
@@ -712,6 +715,7 @@ try {
       entry.activeBoostId = null;
     }
     const before = manager.saves.length;
+    servicesObs.notifyObservers(null, "zen-boosts-update");
     manager.__zenBoostSync.applyGlobalToHost("must-stay-empty.example");
     assert.equal(manager.registeredDomains.has("must-stay-empty.example"), false);
     assert.equal(manager.saves.length, before);
@@ -801,6 +805,69 @@ try {
     browserWindows.splice(browserWindows.indexOf(retryWindow), 1);
   });
 
+  await check("verification sample size scales with file count and poll interval", async () => {
+    const size = manager.__zenBoostSync.verificationSampleSize;
+    assert.equal(size(0, 500), 0);
+    assert.equal(size(2, 500), 2);
+    assert.equal(size(500, 500), 9);
+    assert.equal(size(1000, 500), 17);
+    assert.equal(size(5000, 500), 64);
+    assert.equal(size(500, 10000), 64);
+  });
+
+  await check("directory scans stat children concurrently with a fixed cap", async () => {
+    const folder = path.join(tmp, "stat-batch");
+    await fs.mkdir(folder, { recursive: true });
+    for (let i = 0; i < 40; i++) {
+      const name = "item-" + String(i).padStart(2, "0") + ".json";
+      await IOUtils.writeUTF8(path.join(folder, name), JSON.stringify({ boostName: "Stat Batch Boost", domains: ["stat-" + i + ".example"], brightness: 0.4 }));
+    }
+    prefs.set("extensions.zen-boost-sync.recursive", true);
+    const original = IOUtils.stat;
+    let active = 0, maximum = 0;
+    IOUtils.stat = async p => {
+      active++; maximum = Math.max(maximum, active);
+      try { await new Promise(resolve => setTimeout(resolve, 2)); return await original(p); }
+      finally { active--; }
+    };
+    try { await tick(); } finally { IOUtils.stat = original; prefs.set("extensions.zen-boost-sync.recursive", false); }
+    assert.ok(maximum > 1, "expected concurrent stat calls");
+    assert.ok(maximum <= 8, "stat concurrency exceeded cap: " + maximum);
+  });
+
+  await check("global template resolution is cached and refreshed on store updates", async () => {
+    prefs.set("extensions.zen-boost-sync.global-boost-name", "Cache Global");
+    addDomain("cache-source.example", "Cache Global");
+    activeData("cache-source.example").brightness = 0.73;
+    servicesObs.notifyObservers(null, "zen-boosts-update");
+    const domains = manager.registeredDomains;
+    const originalIterator = domains[Symbol.iterator].bind(domains);
+    let iterations = 0;
+    domains[Symbol.iterator] = function* () { iterations++; yield* originalIterator(); };
+    try {
+      manager.__zenBoostSync.applyGlobalToHost("cache-target-one.example");
+      const first = iterations;
+      manager.__zenBoostSync.applyGlobalToHost("cache-target-two.example");
+      assert.equal(iterations, first, "unchanged navigation should not rescan the domain map");
+      activeData("cache-source.example").brightness = 0.83;
+      servicesObs.notifyObservers(null, "zen-boosts-update");
+      manager.__zenBoostSync.applyGlobalToHost("cache-target-one.example");
+      assert.equal(activeData("cache-target-one.example").brightness, 0.83);
+      assert.equal(iterations, first, "persisted source identity should resolve by direct lookup after invalidation");
+    } finally { domains[Symbol.iterator] = originalIterator; }
+  });
+
+  await check("global host cache prunes removed domains and remains bounded", async () => {
+    manager.registeredDomains.delete("cache-target-one.example");
+    manager.__zenBoostSync.applyGlobalToHost("cache-lru-seed.example");
+    for (let i = 0; i < 140; i++) manager.__zenBoostSync.applyGlobalToHost("cache-lru-" + i + ".example");
+    assert.ok(manager.__zenBoostSync.snapshot().globalAppliedHosts <= 128);
+    assert.ok(!manager.registeredDomains.has("cache-target-one.example"));
+  });
+
+  await check("diagnostics no longer retain every historical applied hash", async () => {
+    assert.equal("appliedHashes" in manager.__zenBoostSync.snapshot(), false);
+  });
   await check("application shutdown removes observers and all remaining window listeners", async () => {
     const thirdWindow = createBrowserWindow();
     browserWindows.push(thirdWindow);

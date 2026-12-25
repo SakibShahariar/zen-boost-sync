@@ -5,7 +5,7 @@
   "homepage": "https://github.com/SakibShahariar/zen-boost-sync",
   "readme": "https://raw.githubusercontent.com/SakibShahariar/zen-boost-sync/main/README.md",
   "author": "Sakib Shahariar",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "tags": [
     "Boosts",
     "Developer",
@@ -27,5 +27,5 @@
     "zen"
   ],
   "createdAt": "2026-05-26",
-  "updatedAt": "2026-12-20T04:10:39Z"
+  "updatedAt": "2026-12-25T15:13:17Z"
 }

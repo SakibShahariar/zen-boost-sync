@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Reduce watcher polling overhead with bounded concurrent metadata reads and adaptive deep-verification batches; cache global Boost source resolution and bound diagnostic caches.
+- Preserve deterministic file application order while avoiding repeated directory-list sorting. Keep verification state retryable after transient processing failures.
+
+
 ## 3.0.0 — remove built-in theme presets
 
 - Remove the Global Boost theme selector and all 30 bundled presets (10 popular theme styles and 20 colors).

@@ -49,7 +49,7 @@
   // NOT based on this set: a hash applied earlier may no longer match what
   // Zen currently holds (the file may have changed and changed back), so
   // applyToDomain() compares against each target's current data instead.
-  const appliedHashes = new Set();
+
   const unmatched = new Map(); // path -> { data, hash } waiting for a domain
   const warnedFolders = new Set();
   const warnedInvalidFolders = new Set();
@@ -58,6 +58,9 @@
 
   let globalTemplate = null;
   let globalTemplateHash = "";
+  let globalTemplateCacheValid = false;
+  const MAX_GLOBAL_APPLIED_HOSTS = 128;
+  const SCAN_STAT_CONCURRENCY = 8;
   let running = false;
   let timer = null;
   let tickCount = 0;
@@ -319,68 +322,79 @@
   }
 
   /** Resolve the named source Boost into a template. */
+  function pruneGlobalApplied() {
+    for (const host of globalApplied.keys()) {
+      if (!gZenBoostsManager.registeredDomains.has(host)) globalApplied.delete(host);
+    }
+  }
+
+  function rememberGlobalApplied(host, hash) {
+    globalApplied.delete(host);
+    globalApplied.set(host, hash);
+    while (globalApplied.size > MAX_GLOBAL_APPLIED_HOSTS) {
+      globalApplied.delete(globalApplied.keys().next().value);
+    }
+  }
+
   function refreshGlobalTemplate() {
+    if (globalTemplateCacheValid) return globalTemplate;
     const name = getGlobalName();
     if (!name) {
       globalTemplate = null;
       globalTemplateHash = "";
+      globalTemplateCacheValid = true;
       return null;
     }
-
     let source = readGlobalSourceIdentity();
     let anyBoosts = false;
     let selected = null;
-    for (const [domain, domainEntry] of gZenBoostsManager.registeredDomains) {
-      for (const [id, boostEntry] of domainEntry.boostEntries?.entries() || []) {
-        const data = boostEntry.boostData;
-        if (data) anyBoosts = true;
-        if (!data || data.boostName !== name) continue;
-        if (source) {
-          if (source.domain === domain && source.id === String(id)) {
-            selected = data;
-            break;
-          }
-        } else {
-          // Pin the first existing source before creating any clones. Its
-          // identity survives navigation and restarts, unlike its display name.
+    if (source) {
+      const entry = gZenBoostsManager.registeredDomains.get(source.domain);
+      const boost = entry?.boostEntries?.get(source.id);
+      if (boost?.boostData?.boostName === name) selected = boost.boostData;
+    } else {
+      for (const [domain, domainEntry] of gZenBoostsManager.registeredDomains) {
+        for (const [id, boostEntry] of domainEntry.boostEntries?.entries() || []) {
+          const data = boostEntry.boostData;
+          if (data) anyBoosts = true;
+          if (!data || data.boostName !== name) continue;
           source = { domain, id: String(id), name };
           writeGlobalSourceIdentity(domain, id, name);
           selected = data;
           break;
         }
+        if (selected) break;
       }
-      if (selected) break;
     }
-
     if (selected) {
       const hash = boostDataHash(selected);
       if (hash !== globalTemplateHash) {
         globalTemplateHash = hash;
         globalTemplate = cloneBoostData(selected);
+        pruneGlobalApplied();
         for (const host of globalApplied.keys()) {
           if (host !== source.domain) applyGlobalToHost(host, globalTemplate, true);
         }
       } else if (!globalTemplate) {
         globalTemplate = cloneBoostData(selected);
       }
+      globalTemplateCacheValid = true;
       return globalTemplate;
     }
-
     if (anyBoosts || boostStoreReady) {
-      if (globalTemplate) {
-        log(`Configured global Boost source "${name}" is missing; refusing to adopt a generated clone.`);
-      }
+      if (globalTemplate) log(`Configured global Boost source "${name}" is missing; refusing to adopt a generated clone.`);
       globalTemplate = null;
       globalTemplateHash = "";
       globalApplied.clear();
     }
+    globalTemplateCacheValid = true;
     return globalTemplate;
   }
-
   function applyGlobalToHost(host, template, force = false) {
     if (!host || !template) {
       return false;
     }
+    pruneGlobalApplied();
     if (!force && globalApplied.get(host) === globalTemplateHash) {
       // Fast path only when the host's current data still matches the
       // template; if it diverged (edited in Zen, or a file reverted), fall
@@ -392,12 +406,13 @@
         boostDataHash(buildBoostData(template, active.boostData)) ===
           boostDataHash(active.boostData)
       ) {
+        rememberGlobalApplied(host, globalTemplateHash);
         return false;
       }
     }
     const applied = applyToDomain(host, template, template.boostName, true);
     if (applied >= 0) {
-      globalApplied.set(host, globalTemplateHash);
+      rememberGlobalApplied(host, globalTemplateHash);
     }
     return applied > 0;
   }
@@ -673,7 +688,7 @@
     // depends on what the targets currently hold, which applyBoost checks.
     const { updated, matched } = applyBoost(data);
     if (updated > 0) {
-      appliedHashes.add(hash);
+
       unmatched.delete(path);
       notifyStatus(
         `Zen Boost Sync: applied "${data.boostName}" to ${updated} site${
@@ -682,7 +697,8 @@
       );
       log(`Applied "${data.boostName}" from ${path} to ${updated} site(s).`);
       if (data.boostName === getGlobalName()) {
-        // The global Boost's data changed: refresh the template and reapply it.
+        // The global Boost's data changed: invalidate, refresh, and reapply.
+        globalTemplateCacheValid = false;
         applyGlobalToOpenTabs();
       }
     } else if (matched > 0) {
@@ -752,7 +768,7 @@
         await scanFolder(folder.path, seen, new Map(), 0, visited);
       }
 
-      for (const path of seen) {
+      for (const path of Array.from(seen).sort()) {
         if (!fileState.has(path)) {
           try {
             await bootstrapFile(path, signatureOf(await IOUtils.stat(path)));
@@ -763,7 +779,7 @@
       }
       firstTick = false;
 
-      for (const path of seen) {
+      for (const path of Array.from(seen).sort()) {
         const state = fileState.get(path);
         if (!state || state.error || !state.hash) {
           continue;
@@ -776,7 +792,7 @@
           data.boostName = data.boostName.trim();
           const { updated, matched } = applyBoost(data);
           if (updated > 0) {
-            appliedHashes.add(state.hash);
+
             unmatched.delete(path);
             appliedFiles++;
           } else if (matched > 0) {
@@ -815,7 +831,7 @@
       }
       const { updated, matched } = applyBoost(item.data);
       if (updated > 0) {
-        appliedHashes.add(item.hash);
+
         unmatched.delete(path);
         notifyStatus(
           `Zen Boost Sync: applied "${item.data.boostName}" to ${updated} site${
@@ -829,47 +845,37 @@
   }
 
   async function scanFolder(dirPath, seen, changed, depth, visited) {
-    if (depth > 8 || visited.has(dirPath)) {
-      return;
-    }
+    if (depth > 8 || visited.has(dirPath)) return;
     visited.add(dirPath);
-
     try {
-      // getChildren() failing means the folder is missing or unreadable.
-      const children = (await IOUtils.getChildren(dirPath)).sort((a, b) =>
-        a.localeCompare(b)
-      );
+      // Enumeration remains necessary for polling discovery. Avoid sorting every
+      // directory and batch independent stats to limit filesystem latency.
+      const children = await IOUtils.getChildren(dirPath);
+      const entries = new Array(children.length);
       warnedFolders.delete(dirPath);
-      for (const child of children) {
-        let stat;
-        try {
-          stat = await IOUtils.stat(child);
-        } catch (e) {
-          continue;
-        }
+      for (let start = 0; start < children.length; start += SCAN_STAT_CONCURRENCY) {
+        const batch = children.slice(start, start + SCAN_STAT_CONCURRENCY);
+        const stats = await Promise.all(batch.map(async child => {
+          try { return { child, stat: await IOUtils.stat(child) }; }
+          catch (e) { return null; }
+        }));
+        for (let i = 0; i < stats.length; i++) entries[start + i] = stats[i];
+      }
+      for (const entry of entries) {
+        if (!entry) continue;
+        const child = entry.child;
+        const stat = entry.stat;
         if (stat.type === "directory") {
-          if (getBool(P_RECURSIVE, false)) {
-            await scanFolder(child, seen, changed, depth + 1, visited);
-          }
+          if (getBool(P_RECURSIVE, false)) await scanFolder(child, seen, changed, depth + 1, visited);
           continue;
         }
-        if (stat.type !== "regular") {
-          continue;
-        }
-        if (!isBoostFileName(PathUtils.filename(child))) {
-          continue;
-        }
-
+        if (stat.type !== "regular" || !isBoostFileName(PathUtils.filename(child))) continue;
         seen.add(child);
         const signature = signatureOf(stat);
         if (fileState.get(child)?.signature !== signature) {
           const waiting = pending.get(child);
-          if (waiting && waiting.signature !== signature) {
-            // The file changed again while debouncing: restart the timer.
-            pending.set(child, { signature, since: Date.now() });
-          } else if (!waiting) {
-            changed.set(child, signature);
-          }
+          if (waiting && waiting.signature !== signature) pending.set(child, { signature, since: Date.now() });
+          else if (!waiting) changed.set(child, signature);
         }
       }
     } catch (e) {
@@ -879,57 +885,47 @@
       }
     }
   }
-
   /**
    * Stat signatures can miss edits when a file keeps the same size and the
    * filesystem has coarse timestamps. Hash a small rotating slice of files
    * every tick so those edits are caught quickly without reading everything.
    */
+  function verificationSampleSize(pathCount, intervalMs) {
+    if (pathCount <= 0) return 0;
+    const maxSweepTicks = Math.max(1, Math.floor(30000 / intervalMs));
+    return Math.min(pathCount, Math.max(2, Math.min(64, Math.ceil(pathCount / maxSweepTicks))));
+  }
+
   async function verifySamples(seen, debounceMs) {
     const paths = Array.from(seen).filter(path => {
       const state = fileState.get(path);
       return state && !pending.has(path);
-    });
-    if (!paths.length) {
-      return;
-    }
+    }).sort();
+    if (!paths.length) return;
     verifyCursor %= paths.length;
-    // Keep verification cheap: two small JSON reads per tick. With many files
-    // this still gives full coverage every few seconds, while stat signatures
-    // remain the fast path for the vast majority of edits.
-    const sampleSize = Math.min(2, paths.length);
+    const sampleSize = verificationSampleSize(paths.length, getInt(P_INTERVAL, 500, 100, 10000));
     for (let i = 0; i < sampleSize; i++) {
       const path = paths[(verifyCursor + i) % paths.length];
       const state = fileState.get(path);
-      if (!state || pending.has(path)) {
-        continue;
-      }
+      if (!state || pending.has(path)) continue;
       try {
         const content = await IOUtils.readUTF8(path);
         if (state.error) {
           const rawHash = hashString(content);
           if (rawHash !== state.rawHash) {
             const stat = await IOUtils.stat(path);
-            pending.set(path, {
-              signature: signatureOf(stat),
-              since: Date.now() - debounceMs,
-            });
+            pending.set(path, { signature: signatureOf(stat), since: Date.now() - debounceMs });
             log(`Content verification detected recovery of ${path}`);
           }
           continue;
         }
         const data = JSON.parse(content);
-        if (!data || typeof data.boostName !== "string" || !data.boostName.trim()) {
-          continue;
-        }
+        if (!data || typeof data.boostName !== "string" || !data.boostName.trim()) continue;
         const hash = boostDataHash(data);
         if (hash !== state.hash) {
           const stat = await IOUtils.stat(path);
-          state.hash = hash;
-          pending.set(path, {
-            signature: signatureOf(stat),
-            since: Date.now() - debounceMs,
-          });
+          // processFile commits state.hash only after it has read and applied the file.
+          pending.set(path, { signature: signatureOf(stat), since: Date.now() - debounceMs });
           log(`Content verification detected a change in ${path}`);
         }
       } catch (e) {
@@ -938,7 +934,6 @@
     }
     verifyCursor = (verifyCursor + sampleSize) % paths.length;
   }
-
   async function tick() {
     if (running || stopped) {
       return;
@@ -1040,6 +1035,7 @@
         globalApplied.clear();
         globalTemplate = null;
         globalTemplateHash = "";
+        globalTemplateCacheValid = false;
         try { Services.prefs.setStringPref(P_GLOBAL_SOURCE, ""); } catch (e) {}
         // Apply synchronously to tabs that are already open. Navigation
         // events use refreshGlobalTemplate() for subsequent sites.
@@ -1059,7 +1055,7 @@
       fileState.clear();
       pending.clear();
       unmatched.clear();
-      appliedHashes.clear();
+
       warnedFolders.clear();
       warnedInvalidFolders.clear();
       firstTick = true;
@@ -1161,6 +1157,7 @@
     observe(subject, topic) {
       if (topic === "zen-boosts-update") {
         boostStoreReady = true;
+        globalTemplateCacheValid = false;
       }
       if (topic === "zen-boosts-update" && startupSyncPending) {
         startupSync();
@@ -1197,6 +1194,9 @@
   const testHooks = globalThis.__ZEN_BOOST_SYNC_MANUAL_TICKS
     ? {
         verifyPath: async path => verifySamples(new Set([path]), 0),
+        verifySamples,
+        verificationSampleSize,
+        refreshGlobalTemplate,
         getWatchFolders,
         normalizeWatchPath,
         isAbsoluteWatchPath,
@@ -1215,7 +1215,9 @@
     snapshot: () => ({
       files: Array.from(fileState.keys()),
       pending: Array.from(pending.keys()),
-      appliedHashes: appliedHashes.size,
+
+      globalAppliedHosts: globalApplied.size,
+      globalTemplateCacheValid,
       unmatched: Array.from(unmatched.keys()),
     }),
   };
