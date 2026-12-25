@@ -1116,24 +1116,30 @@
   }
 
   function watchWindow(win) {
-    if (!win || !win.gBrowser || watchedWindows.has(win)) {
+    if (!win || !win.gBrowser) {
       return;
     }
-    const record = { listenerAttached: false, unloadHandler: null };
-    record.unloadHandler = () => unwatchWindow(win);
-    watchedWindows.set(win, record);
-
-    try {
-      win.gBrowser.addProgressListener(progressListener);
-      record.listenerAttached = true;
-    } catch (e) {
-      warn("Could not install the navigation listener:", e);
+    let record = watchedWindows.get(win);
+    if (!record) {
+      record = { listenerAttached: false, unloadHandler: null };
+      record.unloadHandler = () => unwatchWindow(win);
+      watchedWindows.set(win, record);
+      try {
+        win.addEventListener("unload", record.unloadHandler, { once: true });
+      } catch (e) {
+        warn("Could not observe browser-window unload:", e);
+      }
     }
 
-    try {
-      win.addEventListener("unload", record.unloadHandler, { once: true });
-    } catch (e) {
-      warn("Could not observe browser-window unload:", e);
+    // A failed registration remains retryable on a later window-created
+    // notification. Once attached, repeated notifications are harmless.
+    if (!record.listenerAttached) {
+      try {
+        win.gBrowser.addProgressListener(progressListener);
+        record.listenerAttached = true;
+      } catch (e) {
+        warn("Could not install the navigation listener:", e);
+      }
     }
   }
 
