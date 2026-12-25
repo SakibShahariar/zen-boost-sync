@@ -663,6 +663,7 @@ try {
   await check("global source rename does not promote a remaining clone", async () => {
     prefs.set("extensions.zen-boost-sync.global-boost-name", "Rename Global");
     addDomain("rename-source.example", "Rename Global");
+    servicesObs.notifyObservers(null, "zen-boosts-update");
     manager.__zenBoostSync.applyGlobalToHost("rename-clone.example");
     assert.equal(activeData("rename-clone.example").boostName, "Rename Global");
     activeData("rename-source.example").boostName = "Renamed Source";
@@ -708,6 +709,7 @@ try {
   await check("a ready but empty Boost store clears the cached global template", async () => {
     prefs.set("extensions.zen-boost-sync.global-boost-name", "Empty Store Global");
     addDomain("empty-store-source.example", "Empty Store Global");
+    servicesObs.notifyObservers(null, "zen-boosts-update");
     manager.__zenBoostSync.applyGlobalToHost("empty-store-clone.example");
     assert.equal(manager.registeredDomains.has("empty-store-clone.example"), true);
     for (const entry of manager.registeredDomains.values()) {
