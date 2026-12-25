@@ -704,6 +704,21 @@ try {
   });
 
 
+  await check("a ready but empty Boost store clears the cached global template", async () => {
+    prefs.set("extensions.zen-boost-sync.global-boost-name", "Empty Store Global");
+    addDomain("empty-store-source.example", "Empty Store Global");
+    manager.__zenBoostSync.applyGlobalToHost("empty-store-clone.example");
+    assert.equal(manager.registeredDomains.has("empty-store-clone.example"), true);
+    for (const entry of manager.registeredDomains.values()) {
+      entry.boostEntries.clear();
+      entry.activeBoostId = null;
+    }
+    const before = manager.saves.length;
+    manager.__zenBoostSync.applyGlobalToHost("must-stay-empty.example");
+    assert.equal(manager.registeredDomains.has("must-stay-empty.example"), false);
+    assert.equal(manager.saves.length, before);
+  });
+
   await check("watch-folder parsing preserves filesystem roots and rejects invalid-only configuration", async () => {
     const getFolders = manager.__zenBoostSync.getWatchFolders;
     const pref = "extensions.zen-boost-sync.watch-folders";
@@ -775,20 +790,6 @@ try {
     browserWindows.splice(browserWindows.indexOf(thirdWindow), 1);
   });
 
-  await check("a ready but empty Boost store clears the cached global template", async () => {
-    prefs.set("extensions.zen-boost-sync.global-boost-name", "Empty Store Global");
-    addDomain("empty-store-source.example", "Empty Store Global");
-    manager.__zenBoostSync.applyGlobalToHost("empty-store-clone.example");
-    assert.equal(manager.registeredDomains.has("empty-store-clone.example"), true);
-    for (const entry of manager.registeredDomains.values()) {
-      entry.boostEntries.clear();
-      entry.activeBoostId = null;
-    }
-    const before = manager.saves.length;
-    manager.__zenBoostSync.applyGlobalToHost("must-stay-empty.example");
-    assert.equal(manager.registeredDomains.has("must-stay-empty.example"), false);
-    assert.equal(manager.saves.length, before);
-  });
 
   console.log(`\n${results.length} checks passed.`);
 } finally {
