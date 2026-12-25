@@ -62,25 +62,23 @@ function createBrowserWindow() {
       }
       eventListeners.delete(type);
     },
+    gZenUIManager: {
+      showToast(id) {
+        const label = { textContent: null };
+        const toast = {
+          _messageId: id,
+          querySelector: () => label,
+        };
+        toastContainer.children.push(toast);
+        toasts.push({ id, label });
+        return Promise.resolve();
+      },
+    },
   };
   return win;
 }
 const fakeWindow = createBrowserWindow();
 browserWindows.push(fakeWindow);
-  gZenUIManager: {
-    showToast(id) {
-      const label = { textContent: null };
-      const toast = {
-        _messageId: id,
-        querySelector: () => label,
-      };
-      toastContainer.children.push(toast);
-      toasts.push({ id, label });
-      return Promise.resolve();
-    },
-  },
-  addEventListener() {},
-};
 
 const IOUtils = {
   exists: async p => {
