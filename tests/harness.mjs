@@ -37,13 +37,36 @@ const prefBranch = {
 };
 
 const toastContainer = { children: [] };
-const fakeWindow = {
-  document: { getElementById: () => toastContainer },
-  gBrowser: {
-    tabs: [],
-    addProgressListener() {},
-    removeProgressListener() {},
-  },
+const browserWindows = [];
+function createBrowserWindow() {
+  const eventListeners = new Map();
+  const progressListeners = new Set();
+  const win = {
+    document: { getElementById: () => toastContainer },
+    gBrowser: {
+      tabs: [],
+      progressListeners,
+      addProgressListener(listener) { progressListeners.add(listener); },
+      removeProgressListener(listener) { progressListeners.delete(listener); },
+    },
+    addEventListener(type, listener) {
+      if (!eventListeners.has(type)) eventListeners.set(type, new Set());
+      eventListeners.get(type).add(listener);
+    },
+    removeEventListener(type, listener) {
+      eventListeners.get(type)?.delete(listener);
+    },
+    dispatch(type) {
+      for (const listener of Array.from(eventListeners.get(type) || [])) {
+        listener();
+      }
+      eventListeners.delete(type);
+    },
+  };
+  return win;
+}
+const fakeWindow = createBrowserWindow();
+browserWindows.push(fakeWindow);
   gZenUIManager: {
     showToast(id) {
       const label = { textContent: null };
@@ -162,7 +185,7 @@ Object.assign(globalThis, {
     env: { get: () => os.homedir() },
     wm: {
       getMostRecentWindow: () => fakeWindow,
-      getEnumerator: () => [fakeWindow],
+      getEnumerator: () => browserWindows,
     },
     obs: servicesObs,
   },
@@ -681,6 +704,77 @@ try {
   });
 
 
+  await check("watch-folder parsing preserves filesystem roots and rejects invalid-only configuration", async () => {
+    const getFolders = manager.__zenBoostSync.getWatchFolders;
+    const pref = "extensions.zen-boost-sync.watch-folders";
+
+    prefs.set(pref, "/");
+    assert.deepEqual(getFolders(), [{ path: "/", autoCreate: false }]);
+
+    prefs.set(pref, "C:\\");
+    assert.deepEqual(getFolders(), [{ path: "C:\\", autoCreate: false }]);
+
+    prefs.set(pref, "\\\\server\\share\\");
+    assert.deepEqual(getFolders(), [{ path: "\\\\server\\share", autoCreate: false }]);
+
+    const ordinary = path.join(tmp, "ordinary") + path.sep + path.sep;
+    prefs.set(pref, ordinary);
+    assert.deepEqual(getFolders(), [{ path: ordinary.replace(/[\\/]+$/, ""), autoCreate: false }]);
+
+    prefs.set(pref, "relative/boosts");
+    assert.deepEqual(getFolders(), [], "invalid explicit paths must not fall back to the default");
+
+    prefs.set(pref, "relative/boosts\n" + tmp);
+    assert.deepEqual(getFolders(), [{ path: tmp, autoCreate: false }]);
+
+    prefs.set(pref, "");
+    assert.deepEqual(getFolders(), [{
+      path: path.join(os.homedir(), ".config", "zen-boosts"),
+      autoCreate: true,
+    }]);
+    prefs.set(pref, tmp);
+  });
+
+  await check("closing the first browser window does not stop the shared watcher", async () => {
+    const secondWindow = createBrowserWindow();
+    browserWindows.push(secondWindow);
+    servicesObs.notifyObservers(secondWindow, "browser-window-created");
+    assert.equal(fakeWindow.gBrowser.progressListeners.size, 1);
+    assert.equal(secondWindow.gBrowser.progressListeners.size, 1);
+
+    fakeWindow.dispatch("unload");
+    assert.equal(fakeWindow.gBrowser.progressListeners.size, 0);
+    assert.equal(secondWindow.gBrowser.progressListeners.size, 1);
+    assert.ok(manager.__zenBoostSync, "shared watcher must remain active");
+
+    await write("multi-window.json", {
+      boostName: "Multi Window Boost",
+      domains: ["multi-window.example"],
+      brightness: 0.58,
+    });
+    await tick();
+    assert.equal(activeData("multi-window.example").brightness, 0.58);
+
+    secondWindow.dispatch("unload");
+    assert.equal(secondWindow.gBrowser.progressListeners.size, 0);
+    assert.ok(manager.__zenBoostSync, "watcher lifetime is tied to application shutdown, not a window");
+    browserWindows.splice(browserWindows.indexOf(secondWindow), 1);
+  });
+
+  await check("application shutdown removes observers and all remaining window listeners", async () => {
+    const thirdWindow = createBrowserWindow();
+    browserWindows.push(thirdWindow);
+    servicesObs.notifyObservers(thirdWindow, "browser-window-created");
+    assert.equal(thirdWindow.gBrowser.progressListeners.size, 1);
+
+    servicesObs.notifyObservers(null, "quit-application");
+    assert.equal(thirdWindow.gBrowser.progressListeners.size, 0);
+    assert.equal(manager.__zenBoostSync, undefined);
+    assert.equal(observers.get("browser-window-created")?.size || 0, 0);
+    assert.equal(observers.get("quit-application")?.size || 0, 0);
+    browserWindows.splice(browserWindows.indexOf(thirdWindow), 1);
+  });
+
   await check("a ready but empty Boost store clears the cached global template", async () => {
     prefs.set("extensions.zen-boost-sync.global-boost-name", "Empty Store Global");
     addDomain("empty-store-source.example", "Empty Store Global");
@@ -698,6 +792,6 @@ try {
 
   console.log(`\n${results.length} checks passed.`);
 } finally {
-  manager.__zenBoostSync.stop();
+  manager.__zenBoostSync?.stop();
   await fs.rm(tmp, { recursive: true, force: true });
 }
