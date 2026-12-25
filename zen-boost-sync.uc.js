@@ -52,6 +52,7 @@
   const appliedHashes = new Set();
   const unmatched = new Map(); // path -> { data, hash } waiting for a domain
   const warnedFolders = new Set();
+  const warnedInvalidFolders = new Set();
   const createdFolders = new Set();
   const globalApplied = new Map(); // host -> hash of the global boost data applied
 
@@ -143,6 +144,24 @@
     }
   }
 
+  function normalizeWatchPath(value) {
+    // Preserve filesystem roots while trimming redundant trailing separators.
+    if (value === "/") {
+      return "/";
+    }
+    const driveRoot = value.match(/^([A-Za-z]:)[\\/]+$/);
+    if (driveRoot) {
+      return driveRoot[1] + "\\";
+    }
+    return value.replace(/[\\/]+$/, "");
+  }
+
+  function isAbsoluteWatchPath(value) {
+    return value.startsWith("/") ||
+      /^[A-Za-z]:[\\/]/.test(value) ||
+      /^\\\\[^\\/]+[\\/][^\\/]+(?:[\\/]|$)/.test(value);
+  }
+
   function getWatchFolders() {
     const raw = getString(P_FOLDERS, "").trim();
     const entries = raw
@@ -150,6 +169,8 @@
       .map(entry => entry.trim())
       .filter(Boolean);
 
+    // Empty means the documented default. Explicit invalid entries must not
+    // silently redirect the watcher to an unrelated default directory.
     if (!entries.length) {
       return [{ path: getDefaultFolder(), autoCreate: true }];
     }
@@ -157,26 +178,29 @@
     const folders = [];
     for (const entry of entries) {
       let path = entry;
-      if (path === "~" || path.startsWith("~/")) {
+      if (path === "~" || path.startsWith("~/") || path.startsWith("~\\")) {
         const home = getHomeDir();
         if (!home) {
-          warn(`Cannot expand "~" in "${entry}": home directory is unknown.`);
+          if (!warnedInvalidFolders.has(entry)) {
+            warnedInvalidFolders.add(entry);
+            warn(`Cannot expand "~" in "${entry}": home directory is unknown.`);
+          }
           continue;
         }
-        path = PathUtils.join(home, path.slice(2));
+        path = path === "~" ? home : PathUtils.join(home, path.slice(2));
       }
-      path = path.replace(/[\\/]+$/, "");
-      const absolute = path.startsWith("/") || /^[A-Za-z]:[\\/]/.test(path);
-      if (!path || !absolute) {
-        warn(`Ignoring non-absolute watch directory: "${entry}".`);
+      path = normalizeWatchPath(path);
+      if (!path || !isAbsoluteWatchPath(path)) {
+        if (!warnedInvalidFolders.has(entry)) {
+          warnedInvalidFolders.add(entry);
+          warn(`Ignoring invalid or non-absolute watch directory: "${entry}".`);
+        }
         continue;
       }
       folders.push({ path, autoCreate: false });
     }
 
-    return folders.length
-      ? folders
-      : [{ path: getDefaultFolder(), autoCreate: true }];
+    return folders;
   }
 
   function isBoostFileName(name) {
@@ -1037,6 +1061,7 @@
       unmatched.clear();
       appliedHashes.clear();
       warnedFolders.clear();
+      warnedInvalidFolders.clear();
       firstTick = true;
       startupSyncPending = true;
       if (timer) {
@@ -1068,22 +1093,61 @@
     ]);
   }
 
-  const watchedWindows = new Set();
+  const watchedWindows = new Map(); // window -> { listenerAttached, unloadHandler }
+
+  function unwatchWindow(win) {
+    const record = watchedWindows.get(win);
+    if (!record) {
+      return;
+    }
+    watchedWindows.delete(win);
+    try {
+      if (record.listenerAttached) {
+        win.gBrowser?.removeProgressListener(progressListener);
+      }
+    } catch (e) {
+      warn("Could not remove a closing window's navigation listener:", e);
+    }
+    try {
+      win.removeEventListener("unload", record.unloadHandler);
+    } catch (e) {
+      // The window may already be unloading.
+    }
+  }
+
   function watchWindow(win) {
     if (!win || !win.gBrowser || watchedWindows.has(win)) {
       return;
     }
-    watchedWindows.add(win);
+    const record = { listenerAttached: false, unloadHandler: null };
+    record.unloadHandler = () => unwatchWindow(win);
+    watchedWindows.set(win, record);
+
     try {
       win.gBrowser.addProgressListener(progressListener);
+      record.listenerAttached = true;
     } catch (e) {
       warn("Could not install the navigation listener:", e);
+    }
+
+    try {
+      win.addEventListener("unload", record.unloadHandler, { once: true });
+    } catch (e) {
+      warn("Could not observe browser-window unload:", e);
     }
   }
 
   const windowObserver = {
     observe(subject) {
       watchWindow(subject);
+    },
+  };
+
+  const appShutdownObserver = {
+    observe(subject, topic) {
+      if (topic === "quit-application") {
+        stop();
+      }
     },
   };
 
@@ -1112,10 +1176,10 @@
       Services.prefs.removeObserver(LEGACY_PATH_PREF, prefObserver);
       Services.obs.removeObserver(boostReadyObserver, "zen-boosts-update");
       Services.obs.removeObserver(windowObserver, "browser-window-created");
-      for (const win of watchedWindows) {
-        win.gBrowser?.removeProgressListener(progressListener);
+      Services.obs.removeObserver(appShutdownObserver, "quit-application");
+      for (const win of Array.from(watchedWindows.keys())) {
+        unwatchWindow(win);
       }
-      watchedWindows.clear();
     } catch (e) {
       // Best effort during shutdown.
     }
@@ -1127,6 +1191,9 @@
   const testHooks = globalThis.__ZEN_BOOST_SYNC_MANUAL_TICKS
     ? {
         verifyPath: async path => verifySamples(new Set([path]), 0),
+        getWatchFolders,
+        normalizeWatchPath,
+        isAbsoluteWatchPath,
         buildBoostData,
         runStartupSync: async () => {
           startupSyncPending = true;
@@ -1152,11 +1219,9 @@
   Services.prefs.addObserver(LEGACY_PATH_PREF, prefObserver);
   Services.obs.addObserver(boostReadyObserver, "zen-boosts-update");
   Services.obs.addObserver(windowObserver, "browser-window-created");
+  Services.obs.addObserver(appShutdownObserver, "quit-application");
   for (const win of Services.wm.getEnumerator("navigator:browser")) {
     watchWindow(win);
-  }
-  if (typeof window !== "undefined") {
-    window.addEventListener("unload", stop, { once: true });
   }
   schedule();
   log(`Watching for boost files. Polling every ${getInt(P_INTERVAL, 500)}ms.`);
